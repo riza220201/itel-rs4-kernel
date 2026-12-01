@@ -318,6 +318,19 @@ BAZEL_ARGS+=("--action_env=KBUILD_GENDWARFKSYMS_STABLE=1")
     say "gki_defconfig: CONFIG_RUST_INLINE_HELPERS dropped (custom clang's LLVM != rustc's; transient)"
   fi
 
+  # Any LTO turns Rust off: init/Kconfig has RUST `depends on !DEBUG_INFO_BTF ||
+  # (PAHOLE_HAS_LANG_EXCLUDE && !LTO)` and GKI enables BTF. kleaf's GKI module list still
+  # expects the Rust modules, so the build died on "Unable to find
+  # drivers/android/binder/rust_binder.ko" (2026-09-30 and 2026-12-02, after a good link).
+  # The RS4 binds the C binder. Transient, like the rest.
+  if [[ -n "$LTO" && "$LTO" != none ]]; then
+    for m in drivers/android/binder/rust_binder.ko drivers/android/tests/wrapfd_kunit.ko; do
+      sed -i "\#\"$m\",#d" "$KERNEL_WS/common/modules.bzl"
+      ! grep -q "\"$m\"" "$KERNEL_WS/common/modules.bzl" || die "modules.bzl still lists $m"
+    done
+    say "LTO: Rust is off (BTF), rust_binder.ko + wrapfd_kunit.ko dropped from modules.bzl (transient)"
+  fi
+
   # ── Build ─────────────────────────────────────────────────────────────────
   # LTO is OFF by default in gki_defconfig on android14-6.1+ (kCFI does not need
   # it), and the device's own extracted config confirms LTO_NONE — so we do NOT
