@@ -306,6 +306,18 @@ BAZEL_ARGS+=("--action_env=KBUILD_GENDWARFKSYMS_STABLE=1")
     OUT="$OUT-lto-$LTO"; mkdir -p "$OUT"
   fi
 
+  # 6.12-lts's gki_defconfig sets CONFIG_RUST_INLINE_HELPERS=y, which Kconfig only keeps
+  # when rustc's LLVM matches clang's (RUSTC_CLANG_LLVM_COMPATIBLE). Neutron clang 24 vs
+  # rustc 1.82's LLVM 19 drops it, and kleaf's savedefconfig check then refuses
+  # gki_defconfig itself ("savedefconfig does not match", 2026-12-02). It only decides
+  # whether C helpers are inlined into Rust code; the RS4 runs no Rust driver. Transient:
+  # the EXIT trap reverts common/.
+  GKIDEF="$KERNEL_WS/common/arch/arm64/configs/gki_defconfig"
+  if [[ -n "${CLANG_DIR:-}" ]] && grep -q '^CONFIG_RUST_INLINE_HELPERS=y$' "$GKIDEF"; then
+    sed -i '/^CONFIG_RUST_INLINE_HELPERS=y$/d' "$GKIDEF"
+    say "gki_defconfig: CONFIG_RUST_INLINE_HELPERS dropped (custom clang's LLVM != rustc's; transient)"
+  fi
+
   # ── Build ─────────────────────────────────────────────────────────────────
   # LTO is OFF by default in gki_defconfig on android14-6.1+ (kCFI does not need
   # it), and the device's own extracted config confirms LTO_NONE — so we do NOT
