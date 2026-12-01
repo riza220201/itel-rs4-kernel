@@ -1,5 +1,5 @@
 diff --git a/include/linux/tcp.h b/include/linux/tcp.h
-index 3bbf355f9..1cc585411 100644
+index 3bbf355f9..f2f527b12 100644
 --- a/include/linux/tcp.h
 +++ b/include/linux/tcp.h
 @@ -370,7 +370,9 @@ struct tcp_sock {
@@ -13,20 +13,19 @@ index 3bbf355f9..1cc585411 100644
  	u8	thin_lto    : 1,/* Use linear timeouts for thin streams */
  		fastopen_connect:1, /* FASTOPEN_CONNECT sockopt */
  		fastopen_no_cookie:1, /* Allow send/recv SYN+data without a cookie */
-@@ -505,8 +507,11 @@ struct tcp_sock {
+@@ -505,8 +507,10 @@ struct tcp_sock {
  
  	ANDROID_KABI_RESERVE(1);
  	ANDROID_OEM_DATA(1);
 +	u64	bbr_ext[5];
  };
  
-+ANDROID_KABI_TYPE_STRING("s#tcp_sock", "structure_type tcp_sock { member s#inet_connection_sock inet_conn data_member_location(0) , member array_type[0] { t#__u8 } __cacheline_group_begin__tcp_sock_read_tx data_member_location(1488) , member t#u32 max_window data_member_location(1488) , member t#u32 rcv_ssthresh data_member_location(1492) , member t#u32 reordering data_member_location(1496) , member t#u32 notsent_lowat data_member_location(1500) , member t#u16 gso_segs data_member_location(1504) , member pointer_type { s#sk_buff } lost_skb_hint data_member_location(1512) , member pointer_type { s#sk_buff } retransmit_skb_hint data_member_location(1520) , member array_type[0] { t#__u8 } __cacheline_group_end__tcp_sock_read_tx data_member_location(1528) , member array_type[0] { t#__u8 } __cacheline_group_begin__tcp_sock_read_txrx data_member_location(1528) , member t#u32 tsoffset data_member_location(1528) , member t#u32 snd_wnd data_member_location(1532) , member t#u32 mss_cache data_member_location(1536) , member t#u32 snd_cwnd data_member_location(1540) , member t#u32 prr_out data_member_location(1544) , member t#u32 lost_out data_member_location(1548) , member t#u32 sacked_out data_member_location(1552) , member t#u16 tcp_header_len data_member_location(1556) , member t#u8 scaling_ratio data_member_location(1558) , member t#u8 chrono_type bit_size(2) data_bit_offset(12472) , member t#u8 repair bit_size(1) data_bit_offset(12474) , member t#u8 tcp_usec_ts bit_size(1) data_bit_offset(12475) , member t#u8 is_sack_reneg bit_size(1) data_bit_offset(12476) , member t#u8 is_cwnd_limited bit_size(1) data_bit_offset(12477) , member array_type[0] { t#__u8 } __cacheline_group_end__tcp_sock_read_txrx data_member_location(1560) , member array_type[0] { t#__u8 } __cacheline_group_begin__tcp_sock_read_rx data_member_location(1560) , member t#u32 copied_seq data_member_location(1560) , member t#u32 rcv_tstamp data_member_location(1564) , member t#u32 snd_wl1 data_member_location(1568) , member t#u32 tlp_high_seq data_member_location(1572) , member t#u32 rttvar_us data_member_location(1576) , member t#u32 retrans_out data_member_location(1580) , member t#u16 advmss data_member_location(1584) , member t#u16 urg_data data_member_location(1586) , member t#u32 lost data_member_location(1588) , member s#minmax rtt_min data_member_location(1592) , member s#rb_root out_of_order_queue data_member_location(1616) , member t#u32 snd_ssthresh data_member_location(1624) , member t#u8 recvmsg_inq bit_size(1) data_bit_offset(13024) , member array_type[0] { t#__u8 } __cacheline_group_end__tcp_sock_read_rx data_member_location(1629) , member array_type[0] { t#__u8 } __cacheline_group_begin__tcp_sock_write_tx data_member_location(1664) , member t#u32 segs_out data_member_location(1664) , member t#u32 data_segs_out data_member_location(1668) , member t#u64 bytes_sent data_member_location(1672) , member t#u32 snd_sml data_member_location(1680) , member t#u32 chrono_start data_member_location(1684) , member array_type[3] { t#u32 } chrono_stat data_member_location(1688) , member t#u32 write_seq data_member_location(1700) , member t#u32 pushed_seq data_member_location(1704) , member t#u32 lsndtime data_member_location(1708) , member t#u32 mdev_us data_member_location(1712) , member t#u32 rtt_seq data_member_location(1716) , member t#u64 tcp_wstamp_ns data_member_location(1720) , member s#list_head tsorted_sent_queue data_member_location(1728) , member pointer_type { s#sk_buff } highest_sack data_member_location(1744) , member t#u8 ecn_flags data_member_location(1752) , member array_type[0] { t#__u8 } __cacheline_group_end__tcp_sock_write_tx data_member_location(1753) , member array_type[0] { t#__u8 } __cacheline_group_begin__tcp_sock_write_txrx data_member_location(1753) , member t#__be32 pred_flags data_member_location(1756) , member t#u64 tcp_clock_cache data_member_location(1760) , member t#u64 tcp_mstamp data_member_location(1768) , member t#u32 rcv_nxt data_member_location(1776) , member t#u32 snd_nxt data_member_location(1780) , member t#u32 snd_una data_member_location(1784) , member t#u32 window_clamp data_member_location(1788) , member t#u32 srtt_us data_member_location(1792) , member t#u32 packets_out data_member_location(1796) , member t#u32 snd_up data_member_location(1800) , member t#u32 delivered data_member_location(1804) , member t#u32 delivered_ce data_member_location(1808) , member t#u32 app_limited data_member_location(1812) , member t#u32 rcv_wnd data_member_location(1816) , member s#tcp_options_received rx_opt data_member_location(1820) , member t#u8 nonagle bit_size(4) data_bit_offset(14752) , member t#u8 rate_app_limited bit_size(1) data_bit_offset(14756) , member array_type[0] { t#__u8 } __cacheline_group_end__tcp_sock_write_txrx data_member_location(1845) , member array_type[0] { t#__u8 } __cacheline_group_begin__tcp_sock_write_rx data_member_location(1848) , member t#u64 bytes_received data_member_location(1848) , member t#u32 segs_in data_member_location(1856) , member t#u32 data_segs_in data_member_location(1860) , member t#u32 rcv_wup data_member_location(1864) , member t#u32 max_packets_out data_member_location(1868) , member t#u32 cwnd_usage_seq data_member_location(1872) , member t#u32 rate_delivered data_member_location(1876) , member t#u32 rate_interval_us data_member_location(1880) , member t#u32 rcv_rtt_last_tsecr data_member_location(1884) , member t#u64 first_tx_mstamp data_member_location(1888) , member t#u64 delivered_mstamp data_member_location(1896) , member t#u64 bytes_acked data_member_location(1904) , member structure_type { member t#u32 rtt_us data_member_location(0) , member t#u32 seq data_member_location(4) , member t#u64 time data_member_location(8) } byte_size(16) rcv_rtt_est data_member_location(1912) , member structure_type { member t#u32 space data_member_location(0) , member t#u32 seq data_member_location(4) , member t#u64 time data_member_location(8) } byte_size(16) rcvq_space data_member_location(1928) , member array_type[0] { t#__u8 } __cacheline_group_end__tcp_sock_write_rx data_member_location(1944) , member t#u32 dsack_dups data_member_location(1944) , member t#u32 compressed_ack_rcv_nxt data_member_location(1948) , member s#list_head tsq_node data_member_location(1952) , member s#tcp_rack rack data_member_location(1968) , member t#u8 compressed_ack data_member_location(1992) , member t#u8 dup_ack_counter bit_size(2) data_bit_offset(15944) , member t#u8 tlp_retrans bit_size(1) data_bit_offset(15946) , member t#u8 unused bit_size(5) data_bit_offset(15947) , member t#u8 thin_lto bit_size(1) data_bit_offset(15952) , member t#u8 fastopen_connect bit_size(1) data_bit_offset(15953) , member t#u8 fastopen_no_cookie bit_size(1) data_bit_offset(15954) , member t#u8 fastopen_client_fail bit_size(2) data_bit_offset(15955) , member t#u8 frto bit_size(1) data_bit_offset(15957) , member t#u8 repair_queue data_member_location(1995) , member t#u8 save_syn bit_size(2) data_bit_offset(15968) , member t#u8 syn_data bit_size(1) data_bit_offset(15970) , member t#u8 syn_fastopen bit_size(1) data_bit_offset(15971) , member t#u8 syn_fastopen_exp bit_size(1) data_bit_offset(15972) , member t#u8 syn_fastopen_ch bit_size(1) data_bit_offset(15973) , member t#u8 syn_data_acked bit_size(1) data_bit_offset(15974) , member t#u8 keepalive_probes data_member_location(1997) , member t#u32 tcp_tx_delay data_member_location(2000) , member t#u32 mdev_max_us data_member_location(2004) , member t#u32 reord_seen data_member_location(2008) , member t#u32 snd_cwnd_cnt data_member_location(2012) , member t#u32 snd_cwnd_clamp data_member_location(2016) , member t#u32 snd_cwnd_used data_member_location(2020) , member t#u32 snd_cwnd_stamp data_member_location(2024) , member t#u32 prior_cwnd data_member_location(2028) , member t#u32 prr_delivered data_member_location(2032) , member t#u32 last_oow_ack_time data_member_location(2036) , member s#hrtimer pacing_timer data_member_location(2040) , member s#hrtimer compressed_ack_timer data_member_location(2104) , member pointer_type { s#sk_buff } ooo_last_skb data_member_location(2168) , member array_type[1] { s#tcp_sack_block } duplicate_sack data_member_location(2176) , member array_type[4] { s#tcp_sack_block } selective_acks data_member_location(2184) , member array_type[4] { s#tcp_sack_block } recv_sack_cache data_member_location(2216) , member base_type int byte_size(4) encoding(5) lost_cnt_hint data_member_location(2248) , member t#u32 prior_ssthresh data_member_location(2252) , member t#u32 high_seq data_member_location(2256) , member t#u32 retrans_stamp data_member_location(2260) , member t#u32 undo_marker data_member_location(2264) , member base_type int byte_size(4) encoding(5) undo_retrans data_member_location(2268) , member t#u64 bytes_retrans data_member_location(2272) , member t#u32 total_retrans data_member_location(2280) , member t#u32 rto_stamp data_member_location(2284) , member t#u16 total_rto data_member_location(2288) , member t#u16 total_rto_recoveries data_member_location(2290) , member t#u32 total_rto_time data_member_location(2292) , member t#u32 urg_seq data_member_location(2296) , member base_type unsigned int byte_size(4) encoding(7) keepalive_time data_member_location(2300) , member base_type unsigned int byte_size(4) encoding(7) keepalive_intvl data_member_location(2304) , member base_type int byte_size(4) encoding(5) linger2 data_member_location(2308) , member t#u8 bpf_sock_ops_cb_flags data_member_location(2312) , member t#u8 bpf_chg_cc_inprogress bit_size(1) data_bit_offset(18504) , member t#u16 timeout_rehash data_member_location(2314) , member t#u32 rcv_ooopack data_member_location(2316) , member structure_type { member t#u32 probe_seq_start data_member_location(0) , member t#u32 probe_seq_end data_member_location(4) } byte_size(8) mtu_probe data_member_location(2320) , member t#u32 plb_rehash data_member_location(2328) , member t#u32 mtu_info data_member_location(2332) , member pointer_type { s#tcp_fastopen_request } fastopen_req data_member_location(2336) , member pointer_type { s#request_sock } fastopen_rsk data_member_location(2344) , member pointer_type { s#saved_syn } saved_syn data_member_location(2352) , member t#u64 data_member_location(2360) , member t#u64 android_oem_data1 data_member_location(2368) } byte_size(2432)");
 +
  enum tsq_enum {
  	TSQ_THROTTLED,
  	TSQ_QUEUED,
 diff --git a/include/net/tcp.h b/include/net/tcp.h
-index 4c9421196..f67f31f1e 100644
+index 4c9421196..1895acc98 100644
 --- a/include/net/tcp.h
 +++ b/include/net/tcp.h
 @@ -385,6 +385,8 @@ static inline void tcp_dec_quickack_mode(struct sock *sk)
@@ -140,7 +139,7 @@ index 4c9421196..f67f31f1e 100644
  
  	/* call when packets are delivered to update cwnd and pacing rate,
  	 * after all the ca_state processing. (optional)
-@@ -1206,8 +1237,14 @@ struct tcp_congestion_ops {
+@@ -1206,8 +1237,11 @@ struct tcp_congestion_ops {
  	void (*init)(struct sock *sk);
  	/* cleanup private data  (optional) */
  	void (*release)(struct sock *sk);
@@ -148,14 +147,11 @@ index 4c9421196..f67f31f1e 100644
 +	void (*skb_marked_lost)(struct sock *sk, const struct sk_buff *skb);
  } ____cacheline_aligned_in_smp;
  
-+ANDROID_KABI_TYPE_STRING("e#tcp_ca_event", "enumeration_type tcp_ca_event { enumerator CA_EVENT_TX_START = 0 , enumerator CA_EVENT_CWND_RESTART = 1 , enumerator CA_EVENT_COMPLETE_CWR = 2 , enumerator CA_EVENT_LOSS = 3 , enumerator CA_EVENT_ECN_NO_CE = 4 , enumerator CA_EVENT_ECN_IS_CE = 5 } byte_size(4)");
-+ANDROID_KABI_TYPE_STRING("s#rate_sample", "structure_type rate_sample { member t#u64 prior_mstamp data_member_location(0) , member t#u32 prior_delivered data_member_location(8) , member t#u32 prior_delivered_ce data_member_location(12) , member t#s32 delivered data_member_location(16) , member t#s32 delivered_ce data_member_location(20) , member base_type long byte_size(8) encoding(5) interval_us data_member_location(24) , member t#u32 snd_interval_us data_member_location(32) , member t#u32 rcv_interval_us data_member_location(36) , member base_type long byte_size(8) encoding(5) rtt_us data_member_location(40) , member base_type int byte_size(4) encoding(5) losses data_member_location(48) , member t#u32 acked_sacked data_member_location(52) , member t#u32 prior_in_flight data_member_location(56) , member t#u32 last_end_seq data_member_location(60) , member t#bool is_app_limited data_member_location(64) , member t#bool is_retrans data_member_location(65) , member t#bool is_ack_delayed data_member_location(66) } byte_size(72)");
-+ANDROID_KABI_TYPE_STRING("s#tcp_congestion_ops", "structure_type tcp_congestion_ops { member pointer_type { subroutine_type ( formal_parameter pointer_type { s#sock } ) -> t#u32 } ssthresh data_member_location(0) , member pointer_type { subroutine_type ( formal_parameter pointer_type { s#sock } , formal_parameter t#u32 , formal_parameter t#u32 ) -> base_type void } cong_avoid data_member_location(8) , member pointer_type { subroutine_type ( formal_parameter pointer_type { s#sock } , formal_parameter t#u8 ) -> base_type void } set_state data_member_location(16) , member pointer_type { subroutine_type ( formal_parameter pointer_type { s#sock } , formal_parameter e#tcp_ca_event ) -> base_type void } cwnd_event data_member_location(24) , member pointer_type { subroutine_type ( formal_parameter pointer_type { s#sock } , formal_parameter t#u32 ) -> base_type void } in_ack_event data_member_location(32) , member pointer_type { subroutine_type ( formal_parameter pointer_type { s#sock } , formal_parameter pointer_type { const_type { s#ack_sample } } ) -> base_type void } pkts_acked data_member_location(40) , member pointer_type { subroutine_type ( formal_parameter pointer_type { s#sock } ) -> t#u32 } min_tso_segs data_member_location(48) , member pointer_type { subroutine_type ( formal_parameter pointer_type { s#sock } , formal_parameter t#u32 , formal_parameter base_type int byte_size(4) encoding(5) , formal_parameter pointer_type { const_type { s#rate_sample } } ) -> base_type void } cong_control data_member_location(56) , member pointer_type { subroutine_type ( formal_parameter pointer_type { s#sock } ) -> t#u32 } undo_cwnd data_member_location(64) , member pointer_type { subroutine_type ( formal_parameter pointer_type { s#sock } ) -> t#u32 } sndbuf_expand data_member_location(72) , member pointer_type { subroutine_type ( formal_parameter pointer_type { s#sock } , formal_parameter t#u32 , formal_parameter pointer_type { base_type int byte_size(4) encoding(5) } , formal_parameter pointer_type { u#tcp_cc_info } ) -> t#size_t } get_info data_member_location(80) , member array_type[16] { base_type char byte_size(1) encoding(8) } name data_member_location(88) , member pointer_type { s#module } owner data_member_location(104) , member s#list_head list data_member_location(112) , member t#u32 key data_member_location(128) , member t#u32 flags data_member_location(132) , member pointer_type { subroutine_type ( formal_parameter pointer_type { s#sock } ) -> base_type void } init data_member_location(136) , member pointer_type { subroutine_type ( formal_parameter pointer_type { s#sock } ) -> base_type void } release data_member_location(144) } byte_size(192) alignment(64)");
 +
  int tcp_register_congestion_control(struct tcp_congestion_ops *type);
  void tcp_unregister_congestion_control(struct tcp_congestion_ops *type);
  int tcp_update_congestion_control(struct tcp_congestion_ops *type,
-@@ -1244,6 +1281,14 @@ static inline char *tcp_ca_get_name_by_key(u32 key, char *buffer)
+@@ -1244,6 +1278,14 @@ static inline char *tcp_ca_get_name_by_key(u32 key, char *buffer)
  }
  #endif
  
@@ -170,7 +166,7 @@ index 4c9421196..f67f31f1e 100644
  static inline bool tcp_ca_needs_ecn(const struct sock *sk)
  {
  	const struct inet_connection_sock *icsk = inet_csk(sk);
-@@ -1263,6 +1308,7 @@ static inline void tcp_ca_event(struct sock *sk, const enum tcp_ca_event event)
+@@ -1263,6 +1305,7 @@ static inline void tcp_ca_event(struct sock *sk, const enum tcp_ca_event event)
  void tcp_set_ca_state(struct sock *sk, const u8 ca_state);
  
  /* From tcp_rate.c */
@@ -178,7 +174,7 @@ index 4c9421196..f67f31f1e 100644
  void tcp_rate_skb_sent(struct sock *sk, struct sk_buff *skb);
  void tcp_rate_skb_delivered(struct sock *sk, struct sk_buff *skb,
  			    struct rate_sample *rs);
-@@ -1275,6 +1321,21 @@ static inline bool tcp_skb_sent_after(u64 t1, u64 t2, u32 seq1, u32 seq2)
+@@ -1275,6 +1318,21 @@ static inline bool tcp_skb_sent_after(u64 t1, u64 t2, u32 seq1, u32 seq2)
  	return t1 > t2 || (t1 == t2 && after(seq1, seq2));
  }
  
@@ -200,7 +196,7 @@ index 4c9421196..f67f31f1e 100644
  /* These functions determine how the current flow behaves in respect of SACK
   * handling. SACK is negotiated with the peer, and therefore it can vary
   * between different flows.
-@@ -2459,7 +2520,7 @@ struct tcp_plb_state {
+@@ -2459,7 +2517,7 @@ struct tcp_plb_state {
  	u8	consec_cong_rounds:5, /* consecutive congested rounds */
  		unused:3;
  	u32	pause_until; /* jiffies32 when PLB can resume rerouting */
@@ -210,7 +206,7 @@ index 4c9421196..f67f31f1e 100644
  static inline void tcp_plb_init(const struct sock *sk,
  				struct tcp_plb_state *plb)
 diff --git a/include/uapi/linux/inet_diag.h b/include/uapi/linux/inet_diag.h
-index 86bb2e8b1..efe8c51ae 100644
+index 86bb2e8b1..4c43cc3b2 100644
 --- a/include/uapi/linux/inet_diag.h
 +++ b/include/uapi/linux/inet_diag.h
 @@ -229,6 +229,29 @@ struct tcp_bbr_info {
@@ -243,14 +239,12 @@ index 86bb2e8b1..efe8c51ae 100644
  };
  
  union tcp_cc_info {
-@@ -236,4 +259,9 @@ union tcp_cc_info {
+@@ -236,4 +259,7 @@ union tcp_cc_info {
  	struct tcp_dctcp_info	dctcp;
  	struct tcp_bbr_info	bbr;
  };
 +#ifdef __KERNEL__
 +#include <linux/android_kabi.h>
-+ANDROID_KABI_TYPE_STRING("s#tcp_bbr_info", "structure_type tcp_bbr_info { member t#__u32 bbr_bw_lo data_member_location(0) , member t#__u32 bbr_bw_hi data_member_location(4) , member t#__u32 bbr_min_rtt data_member_location(8) , member t#__u32 bbr_pacing_gain data_member_location(12) , member t#__u32 bbr_cwnd_gain data_member_location(16) } byte_size(20)");
-+ANDROID_KABI_TYPE_STRING("u#tcp_cc_info", "union_type tcp_cc_info { member s#tcpvegas_info vegas data_member_location(0) , member s#tcp_dctcp_info dctcp data_member_location(0) , member s#tcp_bbr_info bbr data_member_location(0) } byte_size(20)");
 +#endif
  #endif /* _UAPI_INET_DIAG_H_ */
 diff --git a/include/uapi/linux/rtnetlink.h b/include/uapi/linux/rtnetlink.h
