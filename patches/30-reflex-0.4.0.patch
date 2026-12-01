@@ -1,14 +1,5 @@
-Reflex cpufreq governor v0.4.0 for android16-6.12-2025-09 @ 1ad7be92b
-Upstream : https://github.com/firelzrd/reflex  patches/0001-linux6.12.74-reflex-v0.4.0.patch
-           (repo HEAD f0a6678 at fetch, 2026-10-31)
-Port     : dropped the x86 aperfmperf hunk (arm64) and every export-only hunk — the
-           governor is built in, and Android already exports kthread_bind_mask and
-           cpufreq_this_cpu_can_update. Default latency_weight set to 300 (same as
-           itel-rs4-kernel on 6x A55 + 2x A76 MT6789).
-KMI      : new driver + new helper functions; no struct or existing-signature change.
-
 diff --git a/drivers/cpufreq/Kconfig b/drivers/cpufreq/Kconfig
-index 655cf9468..eb6082d84 100644
+index 4a5599531..83b60bd7d 100644
 --- a/drivers/cpufreq/Kconfig
 +++ b/drivers/cpufreq/Kconfig
 @@ -210,6 +210,33 @@ config CPU_FREQ_GOV_SCHEDUTIL
@@ -1274,10 +1265,10 @@ index bdd31ab93..f39e6f4fb 100644
  
  #endif /* _LINUX_SCHED_CPUFREQ_H */
 diff --git a/kernel/sched/cpufreq_schedutil.c b/kernel/sched/cpufreq_schedutil.c
-index c85fdc81c..f2e94bb07 100644
+index 8e8898e8b..f7add298c 100644
 --- a/kernel/sched/cpufreq_schedutil.c
 +++ b/kernel/sched/cpufreq_schedutil.c
-@@ -957,3 +957,58 @@ struct cpufreq_governor *cpufreq_default_governor(void)
+@@ -984,3 +984,58 @@ struct cpufreq_governor *cpufreq_default_governor(void)
  #endif
  
  cpufreq_governor_init(schedutil_gov);
@@ -1337,7 +1328,7 @@ index c85fdc81c..f2e94bb07 100644
 +}
 +EXPORT_SYMBOL_GPL(cpufreq_cpu_dl_bw_exceeded);
 diff --git a/kernel/sched/pelt.c b/kernel/sched/pelt.c
-index 037a7962e..895807a4f 100644
+index 3cf78dc9e..ac110e9bc 100644
 --- a/kernel/sched/pelt.c
 +++ b/kernel/sched/pelt.c
 @@ -54,6 +54,21 @@ static u64 decay_load(u64 val, u64 n)

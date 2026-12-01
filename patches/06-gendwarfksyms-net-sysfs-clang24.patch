@@ -1,27 +1,3 @@
-From: riza <riza@RivalAbadiKernel>
-Subject: [PATCH] ANDROID: net-sysfs: pin bus_type/mdio_device type strings for gendwarfksyms (Neutron Clang 24)
-
-gendwarfksyms shares one DIE cache across every export of an object, so the
-type string it hashes can depend on the order in which exports are walked.
-Under Neutron Clang 24 the DWARF puts of_find_net_device_by_node before
-net_ns_type_operations, and the cached formal_parameter list of
-int (*)(struct device *, const struct device_driver *) (bus_type.match,
-mdio_device.bus_match) is emitted without its " ," separator.
-
-Nothing in the ABI changed: each export hashed ALONE gives the stock CRC under
-clang 19 and clang 24 alike. But all four exports of net-sysfs.o moved, and
-vendor_dlkm/cfg80211.ko (net_ns_type_operations 0xe22fd8a9, ours 0xf52a27c0)
-was refused at load -> wlan_drv_gen4m never registered -> no Wi-Fi on v3.
-
-Pin the two type strings to the stock (clang 19) expansion. Measured on
-net/core/net-sysfs.o, both compilers, KBUILD_GENDWARFKSYMS_STABLE=1:
-  net_ns_type_operations      0xe22fd8a9   (clang 24 without this: 0xf52a27c0)
-  of_find_net_device_by_node  0xe4ab0626   (0xd2e2b631)
-  netdev_class_create_file_ns 0x3eed28c5   (0x4eebc487)
-  netdev_class_remove_file_ns 0x7db415a5   (0x0f1c0c97)
-Clang 19 output is unchanged by this patch.
-
----
 diff --git a/net/core/net-sysfs.c b/net/core/net-sysfs.c
 index 7724aacac..963d25a5e 100644
 --- a/net/core/net-sysfs.c

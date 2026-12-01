@@ -1,19 +1,8 @@
-Kcompressd-Unofficial 0.5 for android16-6.12-2025-09 @ 1ad7be92b
-Upstream : https://github.com/firelzrd/kcompressd-unofficial
-           patches/stable/0001-linux6.12.44-kcompressd-unofficial-0.5.patch (HEAD 3a42168),
-           after Kcompressd by Qun-Wei Lin (MediaTek).
-GKI KMI  : upstream adds ~64 bytes of per-node state to struct pglist_data, which has one
-           8-byte KABI slot and is reachable from a large share of vendor imports. That
-           state lives in a side table in mm/swap.h instead; pglist_data is untouched.
-Port     : CONFIG_KCOMPRESSD guard (upstream is unconditional); the kthread also wakes
-           on kthread_should_stop() (upstream would hang kthread_stop on an empty queue).
-Runtime  : vm.kcompressd = queue depth, 0 = off (synchronous, as stock).
-
 diff --git a/include/linux/swap.h b/include/linux/swap.h
-index f5eb65656..2da871970 100644
+index 55baa0199..8f76ca127 100644
 --- a/include/linux/swap.h
 +++ b/include/linux/swap.h
-@@ -713,5 +713,10 @@ static inline bool mem_cgroup_swap_full(struct folio *folio)
+@@ -728,5 +728,10 @@ static inline bool mem_cgroup_swap_full(struct folio *folio)
  }
  #endif
  
@@ -25,10 +14,10 @@ index f5eb65656..2da871970 100644
  #endif /* __KERNEL__*/
  #endif /* _LINUX_SWAP_H */
 diff --git a/kernel/sysctl.c b/kernel/sysctl.c
-index 79e6cb1d5..13eb231ec 100644
+index 6a9040fde..496d9c006 100644
 --- a/kernel/sysctl.c
 +++ b/kernel/sysctl.c
-@@ -2031,6 +2031,11 @@ static struct ctl_table kern_table[] = {
+@@ -2000,6 +2000,11 @@ static struct ctl_table kern_table[] = {
  #endif
  };
  
@@ -40,7 +29,7 @@ index 79e6cb1d5..13eb231ec 100644
  static struct ctl_table vm_table[] = {
  	{
  		.procname	= "overcommit_memory",
-@@ -2081,6 +2086,17 @@ static struct ctl_table vm_table[] = {
+@@ -2050,6 +2055,17 @@ static struct ctl_table vm_table[] = {
  		.extra1		= SYSCTL_ZERO,
  		.extra2		= SYSCTL_TWO_HUNDRED,
  	},
@@ -59,7 +48,7 @@ index 79e6cb1d5..13eb231ec 100644
  	{
  		.procname	= "numa_stat",
 diff --git a/mm/Kconfig b/mm/Kconfig
-index 11ce0b543..7de1d96f3 100644
+index 0507c27c7..cc8f4985c 100644
 --- a/mm/Kconfig
 +++ b/mm/Kconfig
 @@ -22,6 +22,18 @@ menuconfig SWAP
@@ -82,7 +71,7 @@ index 11ce0b543..7de1d96f3 100644
  	bool "Compressed cache for swap pages"
  	depends on SWAP
 diff --git a/mm/page_io.c b/mm/page_io.c
-index 836125b6e..594421007 100644
+index 88977a096..9814b4f68 100644
 --- a/mm/page_io.c
 +++ b/mm/page_io.c
 @@ -25,6 +25,8 @@
@@ -94,7 +83,7 @@ index 836125b6e..594421007 100644
  #include "swap.h"
  
  #undef CREATE_TRACE_POINTS
-@@ -237,6 +239,105 @@ static void swap_zeromap_folio_clear(struct folio *folio)
+@@ -238,6 +240,105 @@ static void swap_zeromap_folio_clear(struct folio *folio)
  	}
  }
  
@@ -200,7 +189,7 @@ index 836125b6e..594421007 100644
  /*
   * We may have stale swap cache pages in memory: notice
   * them here and get rid of the unnecessary final write.
-@@ -279,6 +380,17 @@ int swap_writepage(struct page *page, struct writeback_control *wbc)
+@@ -283,6 +384,17 @@ int swap_writepage(struct page *page, struct writeback_control *wbc)
  		 */
  		swap_zeromap_folio_clear(folio);
  	}
@@ -216,9 +205,9 @@ index 836125b6e..594421007 100644
 +#endif
 +
  	if (zswap_store(folio)) {
+ 		trace_android_vh_shrink_folio_lock_owner_clear(folio);
  		folio_unlock(folio);
- 		return 0;
-@@ -292,6 +404,41 @@ int swap_writepage(struct page *page, struct writeback_control *wbc)
+@@ -297,6 +409,41 @@ int swap_writepage(struct page *page, struct writeback_control *wbc)
  	return 0;
  }
  
@@ -294,10 +283,10 @@ index ad2f121de..2b0783b45 100644
  /* linux/mm/swap_state.c */
  /* One swap address space for each 64M swap space */
 diff --git a/mm/vmscan.c b/mm/vmscan.c
-index ccb1aea8b..81160efdc 100644
+index 13d153429..93c931fc6 100644
 --- a/mm/vmscan.c
 +++ b/mm/vmscan.c
-@@ -7593,6 +7593,37 @@ unsigned long shrink_all_memory(unsigned long nr_to_reclaim)
+@@ -7860,6 +7860,37 @@ unsigned long shrink_all_memory(unsigned long nr_to_reclaim)
  }
  #endif /* CONFIG_HIBERNATION */
  
@@ -335,7 +324,7 @@ index ccb1aea8b..81160efdc 100644
  /*
   * This kswapd start function will be called by init and node-hot-add.
   */
-@@ -7610,6 +7641,9 @@ void __meminit kswapd_run(int nid)
+@@ -7877,6 +7908,9 @@ void __meminit kswapd_run(int nid)
  			BUG_ON(system_state < SYSTEM_RUNNING);
  			pgdat->kswapd = NULL;
  		}
@@ -345,7 +334,7 @@ index ccb1aea8b..81160efdc 100644
  	}
  	pgdat_kswapd_unlock(pgdat);
  }
-@@ -7629,6 +7663,13 @@ void __meminit kswapd_stop(int nid)
+@@ -7896,6 +7930,13 @@ void __meminit kswapd_stop(int nid)
  		kthread_stop(kswapd);
  		pgdat->kswapd = NULL;
  	}

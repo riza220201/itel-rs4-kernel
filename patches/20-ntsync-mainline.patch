@@ -1,14 +1,5 @@
-ntsync: the complete mainline driver for android16-6.12-2025-09 @ 1ad7be92b
-Upstream : torvalds/linux drivers/misc/ntsync.c + include/uapi/linux/ntsync.h at v6.14,
-           plus mainline fixes 61611481f7b5 (reject wait ioctls with zero owner) and
-           180a232ea780 (monotonic timeouts translated with timens_ktime_to_host()).
-           v7.2's other changes are API conversions (kzalloc_obj, FD_PREPARE) this tree lacks.
-Why      : the in-tree 6.12 file is the 247-line semaphore-only stub behind
-           'depends on BROKEN'; Wine needs mutexes, events and wait-all/any.
-KMI      : leaf misc driver, exports nothing, touches no core struct.
-
 diff --git a/drivers/misc/Kconfig b/drivers/misc/Kconfig
-index 5018db96c..b77218c5c 100644
+index 892795358..c7aaa5610 100644
 --- a/drivers/misc/Kconfig
 +++ b/drivers/misc/Kconfig
 @@ -525,7 +525,6 @@ config OPEN_DICE

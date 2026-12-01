@@ -17,15 +17,21 @@ KERNEL_MANIFEST_REF="cd0692ac8a092d3fc2f6b58fab6b3d5d9a2f8cd8"
 # difference is the KMI GENERATION, not the configuration.
 # 🔑 GKI's ABI promise holds WITHIN a generation. A generation bump is Google
 #    explicitly allowing a break, and this device is on generation 5.
-KERNEL_COMMON_REF="1ad7be92b3ed2e7d9c39f9b6d96bb91f1220c76d"
-KERNEL_COMMON_VERSION="6.12.38"   # android16-6.12-2025-09, KMI_GENERATION=5
+KERNEL_COMMON_REF="2b5d34ceceb6f9055905f60332e737525ef2bf8d"
+KERNEL_COMMON_VERSION="6.12.119"  # android16-6.12-lts tip 2026-12-02, KMI_GENERATION=7
 KLEAF_BUILD_REF="fb7c474390f227c63b657ef2d8b395cf860b04ea"            # kernel/build (kleaf)
 
 # The device ships android16-**5** (KMI generation 5); the pin above is on that
 # generation's own branch, which the 4,927-CRC gate confirmed (0 mismatches).
-KERNEL_COMMON_BRANCH="android16-6.12-2025-09"   # the device's own KMI line
+KERNEL_COMMON_BRANCH="android16-6.12-lts"   # NOT the device's KMI line: every module is rebuilt from source
 KERNEL_PREVIOUS_ATTEMPT="android16-6.12-lts @ 57041e4a — gate FAILED, see above"
 
+# ✏️ 2026-12-02 (branch 6.12-lts): the LTS line again, on purpose. android16-6.12-lts is now
+# 6.12.119 at KMI_GENERATION=7 (gen 5 = 6.12.38 only; every quarterly branch since is gen 6), so NO
+# stock or Transsion binary module loads on this kernel: the vendor_boot/vendor_dlkm sets are
+# rebuilt from source against it, and the KMI gate's reference is that rebuilt set, not stock.
+# patches/ regenerated against this pin (BORE: task_struct reserves 4-8, the EEVDF protect_slice
+# rework; le9uo: next to mem_cgroup_calculate_protection_path()).
 # ── Toolchain (Neutron clang 24, overriding common/build.config.constants) ──
 CLANG_VERSION="neutron-clang-06092026 (clang 24.0.0git, llvm f42c87ba)"
 CLANG_PREBUILT_REF="r536225"

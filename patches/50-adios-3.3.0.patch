@@ -1,12 +1,3 @@
-ADIOS 3.3.0 (Adaptive Deadline I/O Scheduler) for android16-6.12-2025-09 @ 1ad7be92b
-Upstream : https://github.com/firelzrd/adios  patches/stable/0001-linux6.12.44-ADIOS-3.3.0.patch
-           (repo HEAD 6fa79e3 at fetch, 2026-10-01). Applied without fuzz.
-Port     : dropped the out-of-tree 'all:/clean:' make targets the patch appends to
-           block/Makefile. MQ_IOSCHED_DEFAULT_ADIOS stays off: the default elevator
-           is unchanged (mq-deadline on this single-queue UFS); select per device via
-           /sys/block/<dev>/queue/scheduler.
-KMI      : new self-contained elevator; no struct change.
-
 diff --git a/block/Kconfig.iosched b/block/Kconfig.iosched
 index 27f11320b..e98585dd8 100644
 --- a/block/Kconfig.iosched

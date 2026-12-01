@@ -1,14 +1,5 @@
-s666ln_balance — the itel RS4's (S666LN, MT6789) balanced CPU frequency policy (boot
-boost, touch floor, screen-off cap): its 5.10 rs4_balance (v7) on 6.12, via s666ln_balance.
-Changes vs the RS4: touch floor is a direct freq_qos request (no Samsung cpufreq_limit);
-the screen-off cap arms only after lcd-backlight has been seen lit, so a ROM whose
-brightness bypasses the LED class (stale 0) can never leave the phone capped in use.
-Default numbers are the RS4's own (rs4_balance v7); all are runtime tunables in
-/sys/module/s666ln_balance/parameters/.
-KMI      : new built-in driver on core APIs only; no struct or signature change.
-
 diff --git a/drivers/cpufreq/Kconfig b/drivers/cpufreq/Kconfig
-index eb6082d84..87ca05bf5 100644
+index 83b60bd7d..87b8111ef 100644
 --- a/drivers/cpufreq/Kconfig
 +++ b/drivers/cpufreq/Kconfig
 @@ -237,6 +237,17 @@ config CPU_FREQ_GOV_REFLEX
@@ -30,7 +21,7 @@ index eb6082d84..87ca05bf5 100644
  
  config CPUFREQ_DT
 diff --git a/drivers/cpufreq/Makefile b/drivers/cpufreq/Makefile
-index 5216c007d..e5c2b0f7c 100644
+index 5216c007d..90b156fbf 100644
 --- a/drivers/cpufreq/Makefile
 +++ b/drivers/cpufreq/Makefile
 @@ -17,6 +17,7 @@ obj-$(CONFIG_CPU_FREQ_GOV_CONSERVATIVE)	+= cpufreq_conservative.o
@@ -43,7 +34,7 @@ index 5216c007d..e5c2b0f7c 100644
  obj-$(CONFIG_CPUFREQ_DT_PLATDEV)	+= cpufreq-dt-platdev.o
 diff --git a/drivers/cpufreq/s666ln_balance.c b/drivers/cpufreq/s666ln_balance.c
 new file mode 100644
-index 000000000..8a3d732f6
+index 000000000..03d402cfa
 --- /dev/null
 +++ b/drivers/cpufreq/s666ln_balance.c
 @@ -0,0 +1,416 @@
