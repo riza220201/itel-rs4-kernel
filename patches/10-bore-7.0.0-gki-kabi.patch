@@ -971,7 +971,7 @@ index fa5e5b76f..c2862fe1f 100644
  	P(se.avg.runnable_sum);
  	P(se.avg.util_sum);
 diff --git a/kernel/sched/fair.c b/kernel/sched/fair.c
-index 4b6cfaedf..1cdfc7d5d 100644
+index 4b6cfaedf..f3faa2234 100644
 --- a/kernel/sched/fair.c
 +++ b/kernel/sched/fair.c
 @@ -60,6 +60,10 @@
@@ -1051,7 +1051,20 @@ index 4b6cfaedf..1cdfc7d5d 100644
  
  	return clamp(vlag, -limit, limit);
  }
-@@ -1027,8 +1058,17 @@ static struct sched_entity *__pick_eevdf(struct cfs_rq *cfs_rq, bool protect)
+@@ -960,7 +991,12 @@ struct sched_entity *__pick_first_entity(struct cfs_rq *cfs_rq)
+  */
+ static inline void set_protect_slice(struct cfs_rq *cfs_rq, struct sched_entity *se)
+ {
++#ifdef CONFIG_SCHED_BORE
++	/* BORE: tunable scaling is NONE, so the base slice is already unscaled. */
++	u64 slice = sysctl_sched_base_slice;
++#else /* !CONFIG_SCHED_BORE */
+ 	u64 slice = normalized_sysctl_sched_base_slice;
++#endif /* CONFIG_SCHED_BORE */
+ 	u64 vprot = se->deadline;
+ 
+ 	if (sched_feat(RUN_TO_PARITY))
+@@ -1027,8 +1063,17 @@ static struct sched_entity *__pick_eevdf(struct cfs_rq *cfs_rq, bool protect)
  	if (curr && (!curr->on_rq || !entity_eligible(cfs_rq, curr)))
  		curr = NULL;
  
@@ -1071,7 +1084,7 @@ index 4b6cfaedf..1cdfc7d5d 100644
  
  	/* Pick the leftmost entity if it's eligible */
  	if (se && entity_eligible(cfs_rq, se)) {
-@@ -1097,6 +1137,7 @@ struct sched_entity *__pick_last_entity(struct cfs_rq *cfs_rq)
+@@ -1097,6 +1142,7 @@ struct sched_entity *__pick_last_entity(struct cfs_rq *cfs_rq)
   * Scheduling class statistics methods:
   */
  #ifdef CONFIG_SMP
@@ -1079,7 +1092,7 @@ index 4b6cfaedf..1cdfc7d5d 100644
  int sched_update_scaling(void)
  {
  	unsigned int factor = get_update_sysctl_factor();
-@@ -1108,6 +1149,7 @@ int sched_update_scaling(void)
+@@ -1108,6 +1154,7 @@ int sched_update_scaling(void)
  
  	return 0;
  }
@@ -1087,7 +1100,7 @@ index 4b6cfaedf..1cdfc7d5d 100644
  #endif
  #endif
  
-@@ -1295,6 +1337,37 @@ static s64 update_se(struct rq *rq, struct sched_entity *se)
+@@ -1295,6 +1342,37 @@ static s64 update_se(struct rq *rq, struct sched_entity *se)
  	return delta_exec;
  }
  
@@ -1125,7 +1138,7 @@ index 4b6cfaedf..1cdfc7d5d 100644
  /*
   * Used by other classes to account runtime.
   */
-@@ -1331,6 +1404,11 @@ static void update_curr(struct cfs_rq *cfs_rq)
+@@ -1331,6 +1409,11 @@ static void update_curr(struct cfs_rq *cfs_rq)
  	resched = update_deadline(cfs_rq, curr);
  
  	if (entity_is_task(curr)) {
@@ -1137,7 +1150,7 @@ index 4b6cfaedf..1cdfc7d5d 100644
  		/*
  		 * If the fair_server is active, we need to account for the
  		 * fair_server time whether or not the task is running on
-@@ -3985,7 +4063,7 @@ static void reweight_eevdf(struct sched_entity *se, u64 avruntime,
+@@ -3985,7 +4068,7 @@ static void reweight_eevdf(struct sched_entity *se, u64 avruntime,
  	se->deadline = avruntime + vslice;
  }
  
@@ -1146,7 +1159,7 @@ index 4b6cfaedf..1cdfc7d5d 100644
  			    unsigned long weight)
  {
  	bool curr = cfs_rq->curr == se;
-@@ -5422,12 +5500,11 @@ static inline void update_misfit_status(struct task_struct *p, struct rq *rq) {}
+@@ -5422,12 +5505,11 @@ static inline void update_misfit_status(struct task_struct *p, struct rq *rq) {}
  static void
  place_entity(struct cfs_rq *cfs_rq, struct sched_entity *se, int flags)
  {
@@ -1160,7 +1173,7 @@ index 4b6cfaedf..1cdfc7d5d 100644
  
  	/*
  	 * Due to how V is constructed as the weighted average of entities,
-@@ -5512,7 +5589,18 @@ place_entity(struct cfs_rq *cfs_rq, struct sched_entity *se, int flags)
+@@ -5512,7 +5594,18 @@ place_entity(struct cfs_rq *cfs_rq, struct sched_entity *se, int flags)
  		se->rel_deadline = 0;
  		return;
  	}
@@ -1180,7 +1193,7 @@ index 4b6cfaedf..1cdfc7d5d 100644
  	/*
  	 * When joining the competition; the existing tasks will be,
  	 * on average, halfway through their slice, as such start tasks
-@@ -5521,10 +5609,24 @@ place_entity(struct cfs_rq *cfs_rq, struct sched_entity *se, int flags)
+@@ -5521,10 +5614,24 @@ place_entity(struct cfs_rq *cfs_rq, struct sched_entity *se, int flags)
  	if (sched_feat(PLACE_DEADLINE_INITIAL) && (flags & ENQUEUE_INITIAL))
  		vslice /= 2;
  
@@ -1205,7 +1218,7 @@ index 4b6cfaedf..1cdfc7d5d 100644
  	trace_android_rvh_place_entity(cfs_rq, se, flags, &vruntime);
  }
  
-@@ -5534,7 +5636,7 @@ static inline int cfs_rq_throttled(struct cfs_rq *cfs_rq);
+@@ -5534,7 +5641,7 @@ static inline int cfs_rq_throttled(struct cfs_rq *cfs_rq);
  static inline bool cfs_bandwidth_used(void);
  
  static void
@@ -1214,7 +1227,7 @@ index 4b6cfaedf..1cdfc7d5d 100644
  
  static void
  enqueue_entity(struct cfs_rq *cfs_rq, struct sched_entity *se, int flags)
-@@ -5700,6 +5802,10 @@ dequeue_entity(struct cfs_rq *cfs_rq, struct sched_entity *se, int flags)
+@@ -5700,6 +5807,10 @@ dequeue_entity(struct cfs_rq *cfs_rq, struct sched_entity *se, int flags)
  		if (sched_feat(DELAY_DEQUEUE) && delay &&
  		    !entity_eligible(cfs_rq, se)) {
  			update_load_avg(cfs_rq, se, 0);
@@ -1225,7 +1238,7 @@ index 4b6cfaedf..1cdfc7d5d 100644
  			set_delayed(se);
  			return false;
  		}
-@@ -7125,7 +7231,7 @@ static int sched_idle_cpu(int cpu)
+@@ -7125,7 +7236,7 @@ static int sched_idle_cpu(int cpu)
  #endif
  
  static void
@@ -1234,7 +1247,7 @@ index 4b6cfaedf..1cdfc7d5d 100644
  {
  	struct cfs_rq *cfs_rq = cfs_rq_of(se);
  
-@@ -7138,13 +7244,22 @@ requeue_delayed_entity(struct sched_entity *se)
+@@ -7138,13 +7249,22 @@ requeue_delayed_entity(struct sched_entity *se)
  	SCHED_WARN_ON(!se->on_rq);
  
  	if (sched_feat(DELAY_ZERO)) {
@@ -1258,7 +1271,7 @@ index 4b6cfaedf..1cdfc7d5d 100644
  			if (se != cfs_rq->curr)
  				__enqueue_entity(cfs_rq, se);
  			cfs_rq->nr_running++;
-@@ -7182,7 +7297,7 @@ enqueue_task_fair(struct rq *rq, struct task_struct *p, int flags)
+@@ -7182,7 +7302,7 @@ enqueue_task_fair(struct rq *rq, struct task_struct *p, int flags)
  		util_est_enqueue(&rq->cfs, p);
  
  	if (flags & ENQUEUE_DELAYED) {
@@ -1267,7 +1280,7 @@ index 4b6cfaedf..1cdfc7d5d 100644
  		return;
  	}
  
-@@ -7202,7 +7317,7 @@ enqueue_task_fair(struct rq *rq, struct task_struct *p, int flags)
+@@ -7202,7 +7322,7 @@ enqueue_task_fair(struct rq *rq, struct task_struct *p, int flags)
  	for_each_sched_entity(se) {
  		if (se->on_rq) {
  			if (se->sched_delayed)
@@ -1276,7 +1289,7 @@ index 4b6cfaedf..1cdfc7d5d 100644
  			break;
  		}
  		cfs_rq = cfs_rq_of(se);
-@@ -7433,6 +7548,16 @@ static bool dequeue_task_fair(struct rq *rq, struct task_struct *p, int flags)
+@@ -7433,6 +7553,16 @@ static bool dequeue_task_fair(struct rq *rq, struct task_struct *p, int flags)
  		util_est_dequeue(&rq->cfs, p);
  
  	util_est_update(&rq->cfs, p, flags & DEQUEUE_SLEEP);
@@ -1293,7 +1306,7 @@ index 4b6cfaedf..1cdfc7d5d 100644
  	if (dequeue_entities(rq, &p->se, flags) < 0)
  		return false;
  
-@@ -9124,6 +9249,11 @@ static void check_preempt_wakeup_fair(struct rq *rq, struct task_struct *p, int
+@@ -9124,6 +9254,11 @@ static void check_preempt_wakeup_fair(struct rq *rq, struct task_struct *p, int
  	 */
  	do_preempt_short = sched_feat(PREEMPT_SHORT) && (pse->slice < se->slice);
  
@@ -1305,7 +1318,7 @@ index 4b6cfaedf..1cdfc7d5d 100644
  	/*
  	 * If @p has become the most eligible task, force preemption.
  	 */
-@@ -9314,16 +9444,25 @@ static void yield_task_fair(struct rq *rq)
+@@ -9314,16 +9449,25 @@ static void yield_task_fair(struct rq *rq)
  	/*
  	 * Are we the only task in the tree?
  	 */
@@ -1331,7 +1344,7 @@ index 4b6cfaedf..1cdfc7d5d 100644
  	/*
  	 * Tell update_rq_clock() that we've just updated,
  	 * so we don't do microscopic update in schedule()
-@@ -13596,6 +13735,9 @@ static void switched_to_fair(struct rq *rq, struct task_struct *p)
+@@ -13596,6 +13740,9 @@ static void switched_to_fair(struct rq *rq, struct task_struct *p)
  	SCHED_WARN_ON(p->se.sched_delayed);
  
  	attach_task_cfs_rq(p);
