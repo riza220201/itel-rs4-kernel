@@ -259,6 +259,23 @@ if [[ "$GATE_ONLY" == 0 ]]; then
       echo "CONFIG_LOCALVERSION=\"$LOCALVERSION_STR\""
       echo "# CONFIG_LOCALVERSION_AUTO is not set"
     } > "$COMPOSED"
+    # ── Extra trusted module-signing certificates (every variant but vanilla) ──
+    # Each build autogenerates its own module-signing key, and MODULE_SIG_PROTECT
+    # refuses a protected module (zram, zsmalloc: "Protected symbol ... err -13")
+    # signed by any other key. A ROM ships the VANILLA build's signed pair in
+    # vendor_dlkm, so a ksunext kernel flashed over it must also trust that
+    # build's certificate: certs/*.x509.pem (public certificates only) go into
+    # the builtin keyring via CONFIG_SYSTEM_TRUSTED_KEYS. Vanilla is left as is,
+    # so it stays reproducible. The cleanup trap's `git clean -fd` removes the copy.
+    if [[ "$VARIANT" != "vanilla" ]] && compgen -G "$PROJ/certs/*.x509.pem" >/dev/null; then
+      for c in "$PROJ"/certs/*.x509.pem; do
+        openssl x509 -in "$c" -noout 2>/dev/null || die "$c is not a PEM certificate"
+        ! grep -q 'PRIVATE KEY' "$c" || die "$c holds a private key; certificates only"
+      done
+      cat "$PROJ"/certs/*.x509.pem > "$KERNEL_WS/common/certs/rs4_trusted.pem"
+      echo 'CONFIG_SYSTEM_TRUSTED_KEYS="certs/rs4_trusted.pem"' >> "$COMPOSED"
+      say "trusting extra module-signing certs: $(cd "$PROJ/certs" && echo *.x509.pem)"
+    fi
     # Keep our scratch fragment out of git's view. (It is NOT the cause of the
     # "maybe-dirty" release string — I guessed that and was wrong; see the stamp
     # note below. This is just hygiene so `git status` stays readable.)
