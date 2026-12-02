@@ -1,69 +1,81 @@
-# Ujang-X-Hinojoburi — itel RS4 (S666LN / MT6789) on android16-6.12
+# Ujang-X-Hinojoburi — itel RS4 (S666LN / MT6789) on android16-6.12-lts
 
-Custom GKI **6.12** kernels for the itel RS4 (MediaTek MT6789 / Helio G99): the RS4's move
-from `android12-5.10` to `android16-6.12`, the kernel generation every other MT6789 phone
-now ships.
+Custom GKI **6.12.119 LTS** kernels for the **itel RS4** (`S666LN`, MediaTek `MT6789` / Helio G99),
+built on Google's `android16-6.12-lts` (`KMI_GENERATION=7`, `module_layout 0x81dc4d9e`) with a
+three-layer KMI/symbol/signature gate against all 285 source-built RS4 6.12.119 vendor modules.
 
-Maintainer: **Riza** · device: itel-S666LN · base: Google GKI `android16-6.12`
-(6.12.38, `KMI_GENERATION=5`) with the build-and-gate pipeline of the Rival Abadi kernel
-(Infinix HOT 60 Pro+, same SoC).
+Maintainer: **Riza** (`riza220201`) · device: `itel-S666LN` · base: Google ACK `android16-6.12-lts`
+(`2b5d34ceceb6`, Linux `6.12.119`, `KMI_GENERATION=7`) · compiler: Neutron Clang 24 (`06092026`,
+LLVM `f42c87ba`).
 
-> **Branches:** `6.12` (this one, the default) · `5.10` — the Riza Kernel line (v1–v11,
-> `5.10.272-Riza-<variant>`) for the RS4's current ROMs.
+> **Branches:**
+> - **`6.12-lts`** (this branch, default) — `6.12.119` LTS (`KMI_GENERATION=7`, releases `6.12-v1`+) for Android 17 / PixelOS 17 ROMs shipping the 6.12.119 source-built RS4 module set.
+> - **`6.12`** — earlier `6.12.38` (`KMI_GENERATION=5`) bring-up branch.
+> - **`5.10`** — the **Riza Kernel** line (`v1`–`v11`, `5.10.272-Riza-<variant>`) for stock RS4 firmware and 5.10 custom ROMs (Android 12–16).
 
-> **Status: in development.** Both variants build and pass the three-layer gate below. The
-> KernelSU-Next build boots on the RS4 (2026-11-25): root, `s666ln_balance`, the first-stage
-> modules and the Mali GPU driver load.
-> ⚠ **Not a drop-in for today's RS4 ROMs.** Every RS4 ROM so far ships 5.10 vendor modules,
-> which cannot load on a 6.12 kernel. This kernel pairs with a 6.12 vendor side: MediaTek's
-> own 6.12 driver tree for MT6789, built from source for the RS4. Use the `5.10` branch for
-> stock firmware and the current custom ROMs.
+> ⚠ **Compatibility warning:** `6.12.119` (`KMI_GENERATION=7`) pairs **only** with ROMs carrying
+> the matching `6.12.119` gen-7 vendor modules (`vendor_boot` + `vendor_dlkm`, such as PixelOS 17
+> Build 11+ for the RS4). **Do not flash on stock 5.10 firmware, 5.10 custom ROMs, or 6.12.38
+> gen-5 ROMs** — vendor modules from another KMI generation will be refused at first-stage init.
+> The release `boot.img` carries PixelOS 17's Android 17 ramdisk; use the **AnyKernel3 `.zip`** to
+> preserve your current 6.12 ROM's ramdisk.
+
+> ⚠ **Virtual A/B OTA flash order:** After installing a Virtual A/B ROM OTA zip in recovery,
+> **boot the new ROM once first** (so `update_engine` finishes the Virtual A/B snapshot merge and
+> updates the active slot) before rebooting to recovery to flash the AnyKernel3 `.zip`. Flashing
+> AnyKernel3 in the same recovery session right after a ROM OTA patches the **old** slot
+> (`ro.boot.slot_suffix`), whose `super` extents were reused by the VAB install, causing a
+> `dm-verity corruption` loop if that slot boots.
 
 ## Variants
 
 | variant | what | `uname -r` |
 |---|---|---|
-| **vanilla** | BORE 7.0.0 + Reflex 0.4.0 + ntsync + ADIOS 3.3.0 + Kcompressd 0.5 + le9uo 1.14 + `s666ln_balance` + BBRv3 / fq / CAKE, no root | `6.12.38-Ujang-X-Hinojoburi` |
-| **ksunext** | vanilla + KernelSU-Next **33553** (`v3.4.2-198-g7ccf6147`, uapi 6) + SusFS **v2.4.0** | `6.12.38-ZUjang-X-HinojoburiZ` |
+| **vanilla** | BORE 7.0.1r2 + Reflex 0.4.0 + mainline `ntsync` + ADIOS 4.0.0-rc1 + Kcompressd 0.5 + le9uo 1.15 + `s666ln_balance` + BBRv3 / `fq` / CAKE, no root | `6.12.119-Ujang-X-Hinojoburi` |
+| **ksunext** | `vanilla` + KernelSU-Next **33752** (`a6fe66ba`, upstream `v3.4.2-397-g87f2d786`, `uapi 6`) + SusFS **v2.4.0** (`936738f9` + 3 picks) | `6.12.119-ZUjang-X-HinojoburiZ` |
 
-The KernelSU-Next build is the same KernelSU-Next as the `5.10` branch's v11, so the manager
-already installed for it (CI build `v3.4.2-198-g7ccf6147`, versionCode 33553) binds this
-kernel as well.
+### Root manager (`ksunext`, `uapi 6`)
 
-**What's in it:**
-- **`s666ln_balance`** — the RS4's own balanced CPU policy (the 5.10 `rs4_balance`, v7, with
-  its RS4-measured numbers), as `freq_qos` requests on top of the governor: a boot boost, a
-  modest little-cluster floor while touching, and a screen-off cap (little 1.2 GHz, big
-  1.0 GHz) that any key or touch lifts at once. On 6.12 the touch floor is a direct `freq_qos`
-  request, and the screen-off cap arms only after `lcd-backlight` has been seen lit, so a stale
-  0 can never cap a phone in use. Tunables: `/sys/module/s666ln_balance/parameters/`.
-- sched — **BORE 7.0.0**, KMI-packed into `task_struct`'s reserved slots; `sysctl
-  kernel.sched_bore=0` turns it off live. Built-in **sched_ext**.
-- cpufreq — **Reflex 0.4.0** (`latency_weight` 300).
-- compat — **ntsync** (`/dev/ntsync`) for Wine / Winlator.
-- memory and storage — MGLRU, **Kcompressd 0.5**, **le9uo 1.14** (dormant by default),
-  **ADIOS 3.3.0** + BFQ + Kyber + mq-deadline.
-- net — **BBRv3** (default, KMI-safe: no `tcp_sock` size change) + fq (default qdisc) + CAKE
-  + Westwood / Vegas / H-TCP + TTL/HL targets.
-- compiler — Neutron Clang 24 (`gendwarfksyms` fixed for it, so Wi-Fi's `cfg80211` loads).
+`ksunext` reports version **`33752`** with **UAPI 6**. Stable KernelSU-Next `v3.4.2` releases
+still use UAPI 5, so pair `ksunext` with a **KernelSU-Next UAPI 6 CI manager** build
+(`v3.4.2-396-g86be765e`, `versionCode 33751`, Actions run `46346638098`; an already-installed
+UAPI 6 CI manager such as `33553` also continues working).
 
-On 6.12 two pieces of the `5.10` branch's RS4 set are native and not carried: Samsung's
-`/sys/kernel/gpu` comes from MediaTek's own 6.12 GED, and `cpufreq_limit` is a module of the
-6.12 tree.
+`ksunext` embeds `vanilla`'s public X.509 module-signing certificate (`certs/`) into
+`CONFIG_SYSTEM_TRUSTED_KEYS`, so the ROM's vanilla-signed `zram.ko` and `zsmalloc.ko` pass
+`MODULE_SIG_PROTECT` natively when flashing `ksunext` over a vanilla ROM.
 
-## The gate
+### Features included in both variants
 
-Nothing ships unless every module the RS4 loads would load on it:
+- **`s666ln_balance`** — the RS4's balanced CPU policy (`freq_qos` requests): boot boost,
+  modest little-cluster touch floor, and screen-off cap (little 1.2 GHz, big 1.0 GHz, armed only
+  after `lcd-backlight` has been seen lit and lifted immediately on touch/key). Tunables:
+  `/sys/module/s666ln_balance/parameters/`.
+- **Scheduler** — **BORE 7.0.1r2**, KMI-packed into `task_struct` `ANDROID_KABI_RESERVE`
+  slots 4–8 (`sysctl kernel.sched_bore=0` disables it live). Built-in **sched_ext**.
+- **CPUFreq** — **Reflex 0.4.0** (`latency_weight=300`, selectable per policy at runtime).
+- **Compat** — complete mainline **`ntsync`** (`/dev/ntsync`) for Wine / Winlator.
+- **Memory & Storage** — MGLRU, **Kcompressd 0.5** (`vm.kcompressd`), **le9uo 1.15** (compiled in
+  dormant, `vm.workingset_protection=0`), **ADIOS 4.0.0-rc1** + BFQ + Kyber + `mq-deadline`
+  (default).
+- **Network** — **Google BBRv3** (default) + `fq` (default qdisc) + CAKE + Westwood / Vegas /
+  H-TCP + netfilter TTL/HL targets.
+- **Compiler** — Neutron Clang 24 (`gendwarfksyms` fixed for Clang 24 DWARF DIE ordering so
+  Wi-Fi's `cfg80211.ko` matches cleanly).
+
+## The three-layer gate
+
+Nothing is packaged unless every module the RS4 loads passes all three layers:
 
 ```
-layer 1  symbol CRCs & module_layout   170 RS4 modules (159 first stage + 11 GPU) + 81 system_dlkm
-layer 2  protected exports (MODULE_SIG_PROTECT) in vmlinux = 0
-layer 3  2,661 RS4 imports = 2,052 vmlinux + 609 siblings + 0 UNRESOLVED · 0 NOT permitted
+layer 1  symbol CRCs & module_layout   285 RS4 6.12.119 modules (188 vendor_boot + 97 vendor_dlkm)
+         module_layout 0x81dc4d9e      14,679 vmlinux CRC matches · 0 mismatches · 285/285 OK
+layer 2  protected exports             0 protected symbols in vmlinux (MODULE_SIG_PROTECT)
+layer 3  import & ABI audit            3,839 distinct imports = 2,351 vmlinux + 1,488 siblings
+                                       0 UNRESOLVED · 0 NOT permitted (10,705 ABI symbols)
 ```
 
-The RS4 modules are MediaTek's 6.12 tree built from source against the stock GKI
-(`module_layout 0xe976b219`) plus 13 Transsion binaries that have no source. The three
-layers' negative-control self-tests run without a kernel:
+The three layers' negative-control self-tests run without building a kernel:
 
 ```bash
 ./test/kmi-gate-selftest.sh
@@ -75,16 +87,17 @@ layers' negative-control self-tests run without a kernel:
 
 ```bash
 ./build.sh vanilla                # + patches/series + config/vanilla_defconfig + brand
-./build.sh ksunext                # vanilla + KernelSU-Next 33553 + SusFS v2.4.0
+./build.sh ksunext                # vanilla + KernelSU-Next 33752 + SusFS v2.4.0
 ./build.sh vanilla --gate-only    # re-gate without rebuilding
-./package.sh vanilla              # AnyKernel3 zip + repacked boot.img
+./package.sh vanilla              # AnyKernel3 zip + AVB-footered boot.img
 ./package.sh ksunext
 ```
 
-`build.sh` refuses a kernel source that drifted off `sources.lock`, asserts the release
-string in `kernel.release` and the `Image` banner, and checks every patch's config switch and
-probe symbol in `System.map`. Device facts (names, module_layout, reference sets, kernel
-format, release tags) live in `device.conf`.
+`build.sh` refuses a kernel tree that drifted off `sources.lock`, asserts the release string in
+`kernel.release` and the raw `Image` banner, and verifies every patch's config switch and probe
+symbol in `System.map`. `package.sh` refuses to package unless all three gate logs report
+`RESULT: CLEAN`, runs an automated simulated-recovery self-test of the AnyKernel3 installer, and
+preserves the header-v4 parameters and AVB v1.0 hash footer when repacking `boot.img`.
 
 ## Layout
 
@@ -93,24 +106,26 @@ build.sh                  build + 3-layer gate (+ branding, feature check, per-v
 apply-mods.sh             applies patches/series to the pinned tree — strict, no fuzz
 apply-ksunext-susfs.sh    KernelSU-Next (pershoot dev-susfs) + SusFS, ksunext only
 patches/                  one patch per modification, provenance in each header
+certs/                    vanilla public X.509 module-signing certs trusted by ksunext
 config/                   vanilla_defconfig (all variants) + ksunext_defconfig
-package.sh                AnyKernel3 zip + boot.img repack + ash execution self-test
-sources.lock              pinned kernel ref, KSU/SusFS commits, toolchain versions, and why
-device.conf               device facts and the per-variant release tags
+package.sh                AnyKernel3 zip + AVB-preserving boot.img repack + ash self-test
+sources.lock              pinned ACK ref, KSU/SusFS commits, toolchain versions, and rationale
+device.conf               device facts, KMI target (0x81dc4d9e), and per-variant release tags
 lib/                      the three gate layers
-tools/                    toolchain fetch, reference-set harvest
+test/                     negative-control self-tests for all three gate layers
+tools/                    toolchain fetch, reference-set harvest, LTS patch resolution helpers
 ```
 
 ## Credits & contributors
 
-GKI and kleaf are Google's; the MT6789 driver tree is MediaTek's. BORE, Reflex, ADIOS,
-Kcompressd-Unofficial and le9uo are firelzrd's (Kcompressd after Qun-Wei Lin, MediaTek);
-ntsync is Elizabeth Figura's (CodeWeavers). KernelSU-Next, pershoot's `dev-susfs`,
-simonpunk's SusFS. Neutron Clang is Neutron-Toolchains'. AnyKernel3 is osm0sis'. The
-balance policy's ideas come from SuiKernel (LoggingNewMemory). The pipeline and gate are
-the Rival Abadi kernel's.
+GKI and Kleaf are Google's; the MT6789 driver tree is MediaTek's. BORE, Reflex, ADIOS,
+Kcompressd-Unofficial and le9uo are firelzrd's (Kcompressd after Qun-Wei Lin, MediaTek); `ntsync`
+is Elizabeth Figura's (CodeWeavers); BBRv3 is Google / CachyOS. KernelSU-Next, pershoot's
+`dev-susfs`, and simonpunk's SusFS. Neutron Clang is Neutron-Toolchains'. AnyKernel3 is osm0sis'.
+The balance policy's ideas come from SuiKernel (LoggingNewMemory). The pipeline and gate are
+derived from the Rival Abadi kernel project.
 
 **Contributors:**
 * **Riza** (`riza220201`) — maintainer & project lead
-* **Claude Opus** (Anthropic) — co-author (GKI 6.12 pipeline and 3-layer gate, the RS4 6.12 bring-up)
-* **Gemini Argon** (Google DeepMind) — co-author (Neutron Clang 24 Kleaf integration and the `gendwarfksyms` Wi-Fi fix, BORE 7.0.0 / Reflex 0.4.0 updates, AnyKernel3 GKI fix and self-test)
+* **Claude Opus** (Anthropic) — co-author (GKI 6.12 pipeline, 3-layer gate, RS4 6.12 LTS bring-up)
+* **Gemini** (Google DeepMind) — co-author (Neutron Clang 24 Kleaf integration & `gendwarfksyms` fix, upstream kernel/module ports, AnyKernel3 self-test & release automation)

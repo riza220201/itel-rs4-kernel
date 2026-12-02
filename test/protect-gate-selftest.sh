@@ -40,7 +40,9 @@ says() { # says <description> <pattern> — assert on the last run's output
   fi
 }
 
-[[ -f "$REF/vendor_dlkm/rfkill.ko" ]] || { echo "no $REF/vendor_dlkm/rfkill.ko — run tools/extract-device-material.sh first"; exit 2; }
+RFKILL_REL="$(cd "$REF" 2>/dev/null && find . -name rfkill.ko -print -quit | sed 's|^\./||')"
+LIBARC4_REL="$(cd "$REF" 2>/dev/null && find . -name libarc4.ko -print -quit | sed 's|^\./||')"
+[[ -n "$RFKILL_REL" && -n "$LIBARC4_REL" ]] || { echo "no rfkill.ko / libarc4.ko under $REF — run tools/extract-device-material.sh first"; exit 2; }
 
 printf '0x0\trfkill_alloc\tnet/rfkill/rfkill\tEXPORT_SYMBOL_GPL\t\n0x0\tarc4_crypt\tlib/crypto/libarc4\tEXPORT_SYMBOL\t\n0x0\thci_register_dev\tnet/bluetooth/bluetooth\tEXPORT_SYMBOL_GPL\t\n' > "$TMP/Module.symvers"
 printf 'net/bluetooth/bluetooth\n'                                     > "$TMP/list-ok"
@@ -54,8 +56,8 @@ run "rfkill + libarc4 unprotected (the fix)"           0 "${GATE[@]}" "$TMP/Modu
 says "and it says CLEAN"                                "RESULT: CLEAN"
 echo "NEGATIVE controls"
 run "K: rfkill + libarc4 protected (v1/v2 Wi-Fi bug)"  1 "${GATE[@]}" "$TMP/Module.symvers" "$TMP/list-v2" "$REF"
-says "names vendor_dlkm/rfkill.ko"                      "REFUSED       : vendor_dlkm/rfkill.ko"
-says "names vendor_dlkm/libarc4.ko"                     "REFUSED       : vendor_dlkm/libarc4.ko"
+says "names $RFKILL_REL"                                "REFUSED       : $RFKILL_REL"
+says "names $LIBARC4_REL"                               "REFUSED       : $LIBARC4_REL"
 run "L: protected-modules list missing"                 2 "${GATE[@]}" "$TMP/Module.symvers" "$TMP/no-such-list" "$REF"
 run "M: empty reference tree"                           2 "${GATE[@]}" "$TMP/Module.symvers" "$TMP/list-v2" "$TMP/empty"
 run "N: list names modules symvers knows nothing of"   2 "${GATE[@]}" "$TMP/Module.symvers" "$TMP/list-orphan" "$REF"

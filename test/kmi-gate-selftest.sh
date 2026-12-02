@@ -36,6 +36,7 @@ run() { # run <name> <expected-exit> <symvers> <reftree> [env...]
 }
 
 [[ -f "$SYMVERS" ]] || { echo "no $SYMVERS — run tools/harvest-kmi-ref.py first"; exit 2; }
+NMODS="$(find "$REF" -name '*.ko' | wc -l | tr -d ' ')"
 
 echo "KMI gate self-test  (reference: $REF)"
 echo
@@ -58,9 +59,9 @@ run "A: one ordinary CRC (memset) perturbed" 1 "$TMP/a.symvers" "$REF"
 # B — module_layout itself perturbed: every module rejected.
 awk -F'\t' 'BEGIN{OFS="\t"} $2=="module_layout"{$1="0xdeadbeef"} {print}' "$SYMVERS" > "$TMP/b.symvers"
 run "B: module_layout perturbed" 1 "$TMP/b.symvers" "$REF"
-grep -qE "module_layout   : ok=0 bad=424" <<<"$LAST_OUT" \
-  && { echo "     …and it names all 424 modules, not a CRC footnote"; pass=$((pass+1)); } \
-  || { echo "     ❌ did not report ok=0 bad=424"; fail=$((fail+1)); }
+grep -qE "module_layout   : ok=0 bad=${NMODS}\b" <<<"$LAST_OUT" \
+  && { echo "     …and it names all ${NMODS} modules, not a CRC footnote"; pass=$((pass+1)); } \
+  || { echo "     ❌ did not report ok=0 bad=${NMODS}"; fail=$((fail+1)); }
 
 # C — empty reference tree: must refuse to call nothing a pass.
 mkdir -p "$TMP/empty"

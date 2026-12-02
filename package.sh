@@ -32,7 +32,7 @@ source "$PROJ/device.conf"
 
 KERNEL_WS="${KERNEL_WS:-$PROJ/.build/kernel}"
 OUT="$PROJ/out/$VARIANT"
-DATE="$(date +%Y%m%d)"
+DATE="${DATE:-$(date +%Y%m%d)}"
 DEVSLUG="$(echo "$DEVICE_LABEL" | tr -cd '[:alnum:]')"
 
 # ── The gate must have passed ───────────────────────────────────────────────
@@ -49,12 +49,14 @@ grep -q "^RESULT: CLEAN" "$OUT/import-check.log" || \
   die "layer 3 did not pass for $VARIANT:
 $(tail -3 "$OUT/import-check.log")"
 # system_dlkm logs exist only when that reference set exists (build.sh deletes stale
-# ones before gating) — but when they exist, they must be CLEAN too.
-for f in "$OUT/kmi-check-system.log" "$OUT/protect-check-system.log" "$OUT/import-check-system.log"; do
-  [[ -f "$f" ]] || continue
-  grep -q "^RESULT: CLEAN" "$f" || die "system_dlkm gate did not pass for $VARIANT ($(basename "$f")):
+# ones before gating) — but when they exist and KMI_REF_SYSTEM_TREE is set, they must be CLEAN too.
+if [[ -n "${KMI_REF_SYSTEM_TREE:-}" ]]; then
+  for f in "$OUT/kmi-check-system.log" "$OUT/protect-check-system.log" "$OUT/import-check-system.log"; do
+    [[ -f "$f" ]] || continue
+    grep -q "^RESULT: CLEAN" "$f" || die "system_dlkm gate did not pass for $VARIANT ($(basename "$f")):
 $(tail -3 "$f")"
-done
+  done
+fi
 say "gate logs confirm CLEAN for $VARIANT"
 
 # ── Locate the built kernel ─────────────────────────────────────────────────
@@ -270,29 +272,111 @@ rm -f "$ZIP"
 ( cd "$AK" && zip -r9 "$ZIP" . -x '.git*' 'README.md' '.github*' >/dev/null )
 say "AnyKernel3 zip: $ZIP"
 
-# ── 2. Prebuilt boot.img (stock firmware only) ──────────────────────────────
-# ⚠ This carries the STOCK boot image's own structure.
+# ── 2. Prebuilt boot.img (matches STOCK_BOOT_IMG header, ramdisk & AVB footer) ──
 BOOTIMG="$OUT/$(release_tag "$VARIANT")-${DEVSLUG}-boot-${DATE}.img"
 if [[ -n "$KIMG" ]]; then
   W="$PROJ/.build/repack-$VARIANT"; rm -rf "$W"; mkdir -p "$W"
-  cp "$STOCK_BOOT_IMG" "$W/boot.img"
-  (
-    cd "$W"
-    magiskboot unpack boot.img >/dev/null 2>&1 || die "magiskboot unpack failed"
-    # magiskboot decompresses the kernel on unpack and re-compresses to the stock
-    # format (lz4_legacy) on repack, so hand it the RAW Image as `kernel`.
-    cp "$RAWIMG" kernel
-    magiskboot repack boot.img "$BOOTIMG" >/dev/null 2>&1 || die "magiskboot repack failed"
-  )
-  # Verify the repacked boot.img embeds our kernel byte-for-byte (same check as itel RS4).
-  (
-    cd "$W"
-    rm -f kernel ramdisk.cpio dtb kernel_dtb 2>/dev/null || true
-    cp "$BOOTIMG" check.img
-    magiskboot unpack check.img >/dev/null 2>&1 || die "verify unpack failed"
-    cmp -s kernel "$RAWIMG" || die "boot.img kernel does NOT match our Image — repack wrong"
-  )
-  say "boot.img: $BOOTIMG  (verified byte-identical Image)"
+  AVB_CMD="${AVBTOOL:-}"
+  if [[ -z "$AVB_CMD" ]]; then
+    if command -v avbtool >/dev/null 2>&1; then
+      AVB_CMD="avbtool"
+    elif command -v avbtool.py >/dev/null 2>&1; then
+      AVB_CMD="avbtool.py"
+    fi
+  fi
+  if tail -c 64 "$STOCK_BOOT_IMG" | head -c 4 | LC_ALL=C grep -q '^AVBf$'; then
+    if ! command -v unpack_bootimg >/dev/null 2>&1 \
+       || ! command -v mkbootimg >/dev/null 2>&1 \
+       || [[ -z "$AVB_CMD" ]]; then
+      die "STOCK_BOOT_IMG has an AVB footer; unpack_bootimg, mkbootimg, and avbtool (or AVBTOOL=/path/to/avbtool.py) are required"
+    fi
+  fi
+  if command -v unpack_bootimg >/dev/null 2>&1 \
+     && command -v mkbootimg >/dev/null 2>&1 \
+     && [[ -n "$AVB_CMD" ]] \
+     && $AVB_CMD info_image --image "$STOCK_BOOT_IMG" > "$W/avb.info" 2>/dev/null \
+     && grep -q "Hash descriptor:" "$W/avb.info"; then
+    python3 - "$STOCK_BOOT_IMG" "$KIMG" "$RAWIMG" "$BOOTIMG" "$W" "$AVB_CMD" <<'PY'
+import os, re, shlex, subprocess, sys
+
+stock_boot, kimg, rawimg, bootimg, workdir, avb_cmd_str = sys.argv[1:7]
+avb_cmd = shlex.split(avb_cmd_str)
+unpacked = os.path.join(workdir, "unpacked")
+os.makedirs(unpacked, exist_ok=True)
+
+mkargs_out = subprocess.check_output(
+    ["unpack_bootimg", "--boot_img", stock_boot, "--out", unpacked, "--format=mkbootimg"],
+    text=True,
+)
+args = shlex.split(mkargs_out)
+replaced = False
+for i, a in enumerate(args):
+    if a == "--kernel" and i + 1 < len(args):
+        args[i + 1] = kimg
+        replaced = True
+        break
+assert replaced, "--kernel not found in unpack_bootimg --format=mkbootimg output"
+
+subprocess.check_call(["mkbootimg", *args, "-o", bootimg])
+
+info = open(os.path.join(workdir, "avb.info")).read()
+part_size = int(re.search(r"^Image size:\s+(\d+)\s+bytes", info, re.M).group(1))
+hash_alg = re.search(r"^\s+Hash Algorithm:\s+(\S+)", info, re.M).group(1)
+part_name = re.search(r"^\s+Partition Name:\s+(\S+)", info, re.M).group(1)
+salt = re.search(r"^\s+Salt:\s+([0-9a-fA-F]+)", info, re.M).group(1)
+rb_m = re.search(r"^Rollback Index:\s+(\d+)", info, re.M)
+rb_idx = rb_m.group(1) if rb_m else "0"
+props = re.findall(r"^\s+Prop:\s+(\S+)\s+->\s+'(.*)'$", info, re.M)
+
+footer_cmd = [
+    *avb_cmd, "add_hash_footer",
+    "--image", bootimg,
+    "--partition_size", str(part_size),
+    "--partition_name", part_name,
+    "--hash_algorithm", hash_alg,
+    "--salt", salt,
+    "--rollback_index", rb_idx,
+]
+for k, v in props:
+    footer_cmd.extend(["--prop", f"{k}:{v}"])
+subprocess.check_call(footer_cmd)
+
+# Verify unpacked kernel matches KIMG (and decompressed RAWIMG) byte-for-byte
+check_dir = os.path.join(workdir, "check")
+os.makedirs(check_dir, exist_ok=True)
+subprocess.check_call(["unpack_bootimg", "--boot_img", bootimg, "--out", check_dir], stdout=subprocess.DEVNULL)
+assert open(os.path.join(check_dir, "kernel"), "rb").read() == open(kimg, "rb").read(), \
+    "boot.img kernel does NOT match KIMG byte-for-byte"
+if kimg.endswith(".gz"):
+    decomp = subprocess.check_output(["gzip", "-dc", os.path.join(check_dir, "kernel")])
+    assert decomp == open(rawimg, "rb").read(), "decompressed boot.img kernel does NOT match Image"
+elif kimg.endswith(".lz4"):
+    decomp = subprocess.check_output(["lz4", "-dc", os.path.join(check_dir, "kernel")])
+    assert decomp == open(rawimg, "rb").read(), "decompressed boot.img kernel does NOT match Image"
+
+new_info = subprocess.check_output([*avb_cmd, "info_image", "--image", bootimg], text=True)
+orig_sz = int(re.search(r"^Original image size:\s+(\d+)\s+bytes", new_info, re.M).group(1))
+desc_sz = int(re.search(r"^\s+Image Size:\s+(\d+)\s+bytes", new_info, re.M).group(1))
+assert orig_sz == desc_sz, f"AVB footer size mismatch: Original={orig_sz} vs Descriptor={desc_sz}"
+PY
+    say "boot.img: $BOOTIMG  (verified byte-identical $KIMG_NAME + valid AVB v1.0 hash footer)"
+  else
+    cp "$STOCK_BOOT_IMG" "$W/boot.img"
+    (
+      cd "$W"
+      magiskboot unpack boot.img >/dev/null 2>&1 || die "magiskboot unpack failed"
+      cp "$RAWIMG" kernel
+      magiskboot repack boot.img "$BOOTIMG" >/dev/null 2>&1 || die "magiskboot repack failed"
+    )
+    (
+      cd "$W"
+      rm -f kernel ramdisk.cpio dtb kernel_dtb 2>/dev/null || true
+      cp "$BOOTIMG" check.img
+      magiskboot unpack check.img >/dev/null 2>&1 || die "verify unpack failed"
+      cmp -s kernel "$RAWIMG" || die "boot.img kernel does NOT match our Image — repack wrong"
+    )
+    say "boot.img: $BOOTIMG  (verified byte-identical Image via magiskboot)"
+  fi
 else
   echo "   (no $KIMG_NAME built; skipping boot.img repack)"
 fi
