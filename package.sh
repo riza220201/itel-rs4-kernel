@@ -202,11 +202,11 @@ ui_print "     compiler: ${COMPILER}";
 ui_print " ";
 ui_print "   ────────────────────────────────────────────";
 ui_print "   [+] vendor modules load native (module_layout";
-ui_print "       ${MODULE_LAYOUT} — 424 vendor + 81 GKI CLEAN)";
-ui_print "   [+] sched   : BORE 7.0.0 · Reflex 0.4.0 gov";
-ui_print "   [+] network : BBR default · fq/cake · TCP suite";
-ui_print "   [+] storage : ADIOS 3.3.0 · BFQ";
-ui_print "   [+] memory  : Kcompressd 0.5 · le9uo 1.14 · MGLRU";
+ui_print "       ${MODULE_LAYOUT} — 285 vendor CLEAN)";
+ui_print "   [+] sched   : BORE 7.0.1 · Reflex 0.4.0 gov";
+ui_print "   [+] network : BBRv3 default · fq/cake · TCP suite";
+ui_print "   [+] storage : ADIOS 4.0.0-rc1 · BFQ";
+ui_print "   [+] memory  : Kcompressd 0.5 · le9uo 1.15 · MGLRU";
 ${ROOTLINE}
 ui_print "   ────────────────────────────────────────────";
 ui_print " ";

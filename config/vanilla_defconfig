@@ -53,7 +53,7 @@ CONFIG_NET_SCH_CAKE=y
 # ── Source patches (apply-mods.sh, patches/series) ──────────────────────────
 # Each switch below is backed by a patch in patches/; the gate re-verifies the
 # KMI, and build.sh asserts each one survived into the final .config.
-# BORE 7.0.0 — burst-aware CFS/EEVDF scheduler. Per-task state packed into
+# BORE 7.0.1 — burst-aware CFS/EEVDF scheduler. Per-task state packed into
 #   task_struct's ANDROID_KABI_RESERVE slots 3..7 (see patches/). Runtime off
 #   switch: echo 0 > /proc/sys/kernel/sched_bore
 CONFIG_SCHED_BORE=y

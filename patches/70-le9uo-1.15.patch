@@ -234,14 +234,14 @@ index cc8f4985c..473e34be1 100644
  	bool
  
 diff --git a/mm/mm_init.c b/mm/mm_init.c
-index 65b8eb400..af7acd1d8 100644
+index 65b8eb400..31b2994c3 100644
 --- a/mm/mm_init.c
 +++ b/mm/mm_init.c
 @@ -2656,6 +2656,7 @@ static void __init mem_init_print_info(void)
  		, K(totalhigh_pages())
  #endif
  		);
-+	printk(KERN_INFO "le9 Unofficial (le9uo) working set protection 1.14 by Masahito Suzuki (forked from hakavlad's original le9 patch)");
++	printk(KERN_INFO "le9 Unofficial (le9uo) working set protection 1.15 by Masahito Suzuki (forked from hakavlad's original le9 patch)");
  }
  
  /*
