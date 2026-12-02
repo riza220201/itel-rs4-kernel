@@ -51,6 +51,9 @@ if [[ -n "$SUSFS_REF" && -d "$SUSFS/.git" ]]; then
   say "pin SusFS (simonpunk $KVER) @ ${SUSFS_REF:0:12}"
 fi
 PATCH50="$SUSFS/kernel_patches/50_add_susfs_in_${KVER}.patch"
+if [[ -f "$PROJ/patches/susfs-50-6.12-lts.patch" ]]; then
+  PATCH50="$PROJ/patches/susfs-50-6.12-lts.patch"
+fi
 [[ -f "$PATCH50" ]] || die "susfs 50_ patch missing at $PATCH50"
 
 say "pin Wild KSU (pershoot KernelSU-Next) @ ${WILDKSU_REF:0:12}"
