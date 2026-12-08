@@ -17,8 +17,8 @@ KERNEL_MANIFEST_REF="cd0692ac8a092d3fc2f6b58fab6b3d5d9a2f8cd8"
 # difference is the KMI GENERATION, not the configuration.
 # 🔑 GKI's ABI promise holds WITHIN a generation. A generation bump is Google
 #    explicitly allowing a break, and this device is on generation 5.
-KERNEL_COMMON_REF="2b5d34ceceb6f9055905f60332e737525ef2bf8d"
-KERNEL_COMMON_VERSION="6.12.119"  # android16-6.12-lts tip 2026-12-02, KMI_GENERATION=7
+KERNEL_COMMON_REF="b03f040d415bed0df4ba969f0701142a5c85fa11"
+KERNEL_COMMON_VERSION="6.12.121"   # android16-6.12-lts tip 2026-12-07 ("Merge 6.12.121"), KMI_GENERATION=7; was 6.12.119 2b5d34ce
 KLEAF_BUILD_REF="fb7c474390f227c63b657ef2d8b395cf860b04ea"            # kernel/build (kleaf)
 
 # The device ships android16-**5** (KMI generation 5); the pin above is on that
@@ -53,9 +53,9 @@ RUSTC_VERSION="1.82.0.p2"
 # vs 86cf3441: 12/14 Wild commits identical; 8f0c42e8 (SuSFS) adopts SusFS 2557ea2
 # (KSU_SUSFS_PRIORITY_UID_FILTER) + confines #3964 gen tracking to non-susfs; a809f3c2
 # (throne_tracker) rebased context only. Requires SusFS >= 2557ea2 -> SUSFS_REF bumped too.
-WILDKSU_REF="a6fe66baba0be8addcc80e1056eb5781379f062a"      # pershoot dev-susfs 2026-12-02 (local branch rs4-lts-pin-20261202): SusFS v2.4.0 + path/syscall/Zygote opt + kthread throne_tracker + LKM coexistence
-WILDKSU_VERBASE="87f2d786f27743b4911afd31c7fe89f163423b33"   # upstream KernelSU-Next dev 2026-12-02 (v3.4.2-397-g87f2d786); manager = CI run 46346638098 (86be765e, uapi 6)
-WILDKSU_VER_EXPECT="33752"                                   # 30000 + rev-count(VERBASE); uapi 6 (compatible with installed uapi-6 manager and CI run 46346638098)
+WILDKSU_REF="4e1a50a6b0c2ced9affe6615f6bb21a5d666cdfa"   # pershoot dev-susfs 2026-12-08 (local branch rs4-lts-pin-20261208): upstream dev b810f4c6 + the 14 pershoot commits rebased; SusFS in-driver synced with simonpunk 12-05/12-07
+WILDKSU_VERBASE="b810f4c6e78bbde8fba7a5f5d2d9c609634092ab"   # upstream KernelSU-Next dev 2026-12-06 ("volume-up fastbootd rescue"); uapi still 6 (installed manager OK)
+WILDKSU_VER_EXPECT="33760"   # 30000 + rev-count(VERBASE); uapi 6
 # 🔑 UAPI 6 (unchanged since v3): no KernelSU-Next release carries it (newest is still v3.4.2,
 #    uapi 5). v5: pair with the KernelSU-Next CI manager of a6c81fa4: Actions run 41396285368
 #    ("Build Manager CI", success, artifacts `manager` / `manager-spoofed`, expire 2027-01-31).
@@ -64,7 +64,7 @@ WILDKSU_VER_EXPECT="33752"                                   # 30000 + rev-count
 # SusFS kernel side bumped to f0939fc (2026-11-01): pershoot's 86cf3441 ("kernel: selinux_hide:
 #    Even out attr/current timing") calls susfs_add_sus_type / susfs_add_sus_avd_allowed_by_type
 #    introduced in simonpunk's 15890c6 + a8af3db + f0939fc.
-SUSFS_REF="9d5505d0bbf646d568f4d4936d0377888030077f"        # simonpunk gki-android16-6.12 936738f9 (v2.4.0, 2026-11-28) + pershoot's 3 rebased picks (26e4e9db, bce46431, 7c96c5b1) on local branch rs4-lts-susfs-20261202; 50_ rebased onto 6.12.119 in patches/susfs-50-6.12-lts.patch
+SUSFS_REF="2d87b9ff8d2b5375c5d834f1432565f0858d5c8c"   # simonpunk gki-android16-6.12 ae15e0fb (v2.4.0, 2026-12-07) + pershoot's 3 picks re-picked (22f5590, 98c3f04, 2d87b9f) on local branch rs4-lts-susfs-20261208; 50_ rebased onto 6.12.121 in patches/susfs-50-6.12-lts.patch (context only: +/- lines == upstream)
 
 # ── Source modifications — VENDORED in patches/ ───────────────────────────────
 # The ported patches themselves are the pin: each is generated against
