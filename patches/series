@@ -27,3 +27,8 @@
 # 80 is KMI-sensitive (touches tcp_sock / tcp_congestion_ops): BUILD_BUG_ONs in
 # tcp_bbr.c pin the struct sizes + tls.ko offsets; gate layer 1 verifies the CRCs.
 80-bbr3-gki-kabi.patch          CONFIG_TCP_CONG_BBR          bbr_skb_marked_lost
+# 90 backports mainline 2005aabe94ea (functionfs: use spinlock for FFS_DEACTIVATED/FFS_CLOSING transitions),
+# which 6.12.y lacks: its e5bf5ee26663 backport serialized ffs_ep0_open() on ffs->mutex, and opening a deactivated
+# no_disconnect instance (adbd after a USB link reset) then deadlocked in functionfs_unbind() (USB gone until reboot,
+# no suspend, reboot hangs). No switch or symbol: no struct/export change (gate layer 1 verifies the CRCs).
+90-f_fs-eps-lock-2005aabe94ea.patch -                     -
