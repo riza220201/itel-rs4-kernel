@@ -1,21 +1,21 @@
 # Ujang-X-Hinojoburi — itel RS4 (S666LN / MT6789) on android16-6.12-lts
 
-Custom GKI **6.12.119 LTS** kernels for the **itel RS4** (`S666LN`, MediaTek `MT6789` / Helio G99),
+Custom GKI **6.12.121 LTS** kernels for the **itel RS4** (`S666LN`, MediaTek `MT6789` / Helio G99),
 built on Google's `android16-6.12-lts` (`KMI_GENERATION=7`, `module_layout 0x81dc4d9e`) with a
-three-layer KMI/symbol/signature gate against all 285 source-built RS4 6.12.119 vendor modules.
+three-layer KMI/symbol/signature gate against all 285 source-built RS4 gen-7 vendor modules.
 
 Maintainer: **Riza** (`riza220201`) · device: `itel-S666LN` · base: Google ACK `android16-6.12-lts`
-(`2b5d34ceceb6`, Linux `6.12.119`, `KMI_GENERATION=7`) · compiler: Neutron Clang 24 (`06092026`,
+(`b03f040d415b`, Linux `6.12.121`, `KMI_GENERATION=7`) · compiler: Neutron Clang 24 (`06092026`,
 LLVM `f42c87ba`).
 
 > **Branches:**
-> - **`6.12-lts`** (this branch, default) — `6.12.119` LTS (`KMI_GENERATION=7`, releases `6.12-v1`+) for Android 17 / PixelOS 17 ROMs shipping the 6.12.119 source-built RS4 module set.
+> - **`6.12-lts`** (this branch, default) — `6.12.121` LTS (`KMI_GENERATION=7`, releases `6.12-v1`+) for Android 17 / PixelOS 17 ROMs shipping the source-built RS4 gen-7 module set (6.12.119 or 6.12.121).
 > - **`6.12`** — earlier `6.12.38` (`KMI_GENERATION=5`) bring-up branch.
 > - **`5.10`** — the **Riza Kernel** line (`v1`–`v11`, `5.10.272-Riza-<variant>`) for stock RS4 firmware and 5.10 custom ROMs (Android 12–16).
 
-> ⚠ **Compatibility warning:** `6.12.119` (`KMI_GENERATION=7`) pairs **only** with ROMs carrying
-> the matching `6.12.119` gen-7 vendor modules (`vendor_boot` + `vendor_dlkm`, such as PixelOS 17
-> Build 11+ for the RS4). **Do not flash on stock 5.10 firmware, 5.10 custom ROMs, or 6.12.38
+> ⚠ **Compatibility warning:** `6.12.121` (`KMI_GENERATION=7`) pairs **only** with ROMs carrying
+> the RS4's gen-7 vendor modules (`6.12.119` or `6.12.121`, `vendor_boot` + `vendor_dlkm`, such as
+> PixelOS 17 Build 11+ for the RS4). **Do not flash on stock 5.10 firmware, 5.10 custom ROMs, or 6.12.38
 > gen-5 ROMs** — vendor modules from another KMI generation will be refused at first-stage init.
 > The release `boot.img` carries PixelOS 17's Android 17 ramdisk; use the **AnyKernel3 `.zip`** to
 > preserve your current 6.12 ROM's ramdisk.
@@ -25,25 +25,28 @@ LLVM `f42c87ba`).
 > updates the active slot) before rebooting to recovery to flash the AnyKernel3 `.zip`. Flashing
 > AnyKernel3 in the same recovery session right after a ROM OTA patches the **old** slot
 > (`ro.boot.slot_suffix`), whose `super` extents were reused by the VAB install, causing a
-> `dm-verity corruption` loop if that slot boots.
+> `dm-verity corruption` loop if that slot boots. Likewise, **never wipe or Format Data after
+> installing** a Virtual A/B ROM: the new system lives in a snapshot until its first boot, and
+> formatting destroys it (`dm-verity` loop). Format first, then install.
 
 ## Variants
 
 | variant | what | `uname -r` |
 |---|---|---|
-| **vanilla** | BORE 7.0.1r2 + Reflex 0.4.0 + mainline `ntsync` + ADIOS 4.0.0-rc1 + Kcompressd 0.5 + le9uo 1.15 + `s666ln_balance` + BBRv3 / `fq` / CAKE, no root | `6.12.119-Ujang-X-Hinojoburi` |
-| **ksunext** | `vanilla` + KernelSU-Next **33752** (`a6fe66ba`, upstream `v3.4.2-397-g87f2d786`, `uapi 6`) + SusFS **v2.4.0** (`936738f9` + 3 picks) | `6.12.119-ZUjang-X-HinojoburiZ` |
+| **vanilla** | BORE 7.0.1r2 + Reflex 0.4.0 + mainline `ntsync` + ADIOS 4.0.0-rc1 + Kcompressd 0.5 + le9uo 1.15 + `s666ln_balance` + BBRv3 / `fq` / CAKE, no root | `6.12.121-Ujang-X-Hinojoburi` |
+| **ksunext** | `vanilla` + KernelSU-Next **33760** (`4e1a50a6`, upstream `v3.4.2-405-gb810f4c6`, `uapi 6`) + SusFS **v2.4.0** (`ae15e0fb` + 3 picks) | `6.12.121-ZUjang-X-HinojoburiZ` |
 
 ### Root manager (`ksunext`, `uapi 6`)
 
-`ksunext` reports version **`33752`** with **UAPI 6**. Stable KernelSU-Next `v3.4.2` releases
+`ksunext` reports version **`33760`** with **UAPI 6**. Stable KernelSU-Next `v3.4.2` releases
 still use UAPI 5, so pair `ksunext` with a **KernelSU-Next UAPI 6 CI manager** build
-(`v3.4.2-396-g86be765e`, `versionCode 33751`, Actions run `46346638098`; an already-installed
-UAPI 6 CI manager such as `33553` also continues working).
+(`v3.4.2-405-gb810f4c6`, `versionCode 33760`; an already-installed UAPI 6 CI manager such as
+`33751` also continues working).
 
-`ksunext` embeds `vanilla`'s public X.509 module-signing certificate (`certs/`) into
-`CONFIG_SYSTEM_TRUSTED_KEYS`, so the ROM's vanilla-signed `zram.ko` and `zsmalloc.ko` pass
-`MODULE_SIG_PROTECT` natively when flashing `ksunext` over a vanilla ROM.
+`ksunext` embeds `vanilla`'s public X.509 module-signing certificates (`certs/`, the 6.12.119 and
+6.12.121 builds) into `CONFIG_SYSTEM_TRUSTED_KEYS`, so the ROM's vanilla-signed `zram.ko` and
+`zsmalloc.ko` pass `MODULE_SIG_PROTECT` natively when flashing `ksunext` over PixelOS 17 Build 11
+or Build 12.
 
 ### Features included in both variants
 
@@ -58,6 +61,9 @@ UAPI 6 CI manager such as `33553` also continues working).
 - **Memory & Storage** — MGLRU, **Kcompressd 0.5** (`vm.kcompressd`), **le9uo 1.15** (compiled in
   dormant, `vm.workingset_protection=0`), **ADIOS 4.0.0-rc1** + BFQ + Kyber + `mq-deadline`
   (default).
+- **USB** — mainline FunctionFS fix `2005aabe94ea` backported (patch 90): after a USB link reset,
+  adb / MTP reopen cleanly instead of deadlocking the gadget (which also blocked suspend and
+  orderly reboot).
 - **Network** — **Google BBRv3** (default) + `fq` (default qdisc) + CAKE + Westwood / Vegas /
   H-TCP + netfilter TTL/HL targets.
 - **Compiler** — Neutron Clang 24 (`gendwarfksyms` fixed for Clang 24 DWARF DIE ordering so
@@ -68,7 +74,7 @@ UAPI 6 CI manager such as `33553` also continues working).
 Nothing is packaged unless every module the RS4 loads passes all three layers:
 
 ```
-layer 1  symbol CRCs & module_layout   285 RS4 6.12.119 modules (188 vendor_boot + 97 vendor_dlkm)
+layer 1  symbol CRCs & module_layout   285 RS4 gen-7 modules (188 vendor_boot + 97 vendor_dlkm)
          module_layout 0x81dc4d9e      14,679 vmlinux CRC matches · 0 mismatches · 285/285 OK
 layer 2  protected exports             0 protected symbols in vmlinux (MODULE_SIG_PROTECT)
 layer 3  import & ABI audit            3,839 distinct imports = 2,351 vmlinux + 1,488 siblings
@@ -87,7 +93,7 @@ The three layers' negative-control self-tests run without building a kernel:
 
 ```bash
 ./build.sh vanilla                # + patches/series + config/vanilla_defconfig + brand
-./build.sh ksunext                # vanilla + KernelSU-Next 33752 + SusFS v2.4.0
+./build.sh ksunext                # vanilla + KernelSU-Next 33760 + SusFS v2.4.0
 ./build.sh vanilla --gate-only    # re-gate without rebuilding
 ./package.sh vanilla              # AnyKernel3 zip + AVB-footered boot.img
 ./package.sh ksunext
