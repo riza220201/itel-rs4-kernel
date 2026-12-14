@@ -53,9 +53,9 @@ RUSTC_VERSION="1.82.0.p2"
 # vs 86cf3441: 12/14 Wild commits identical; 8f0c42e8 (SuSFS) adopts SusFS 2557ea2
 # (KSU_SUSFS_PRIORITY_UID_FILTER) + confines #3964 gen tracking to non-susfs; a809f3c2
 # (throne_tracker) rebased context only. Requires SusFS >= 2557ea2 -> SUSFS_REF bumped too.
-WILDKSU_REF="4e1a50a6b0c2ced9affe6615f6bb21a5d666cdfa"   # pershoot dev-susfs 2026-12-08 (local branch rs4-lts-pin-20261208): upstream dev b810f4c6 + the 14 pershoot commits rebased; SusFS in-driver synced with simonpunk 12-05/12-07
-WILDKSU_VERBASE="b810f4c6e78bbde8fba7a5f5d2d9c609634092ab"   # upstream KernelSU-Next dev 2026-12-06 ("volume-up fastbootd rescue"); uapi still 6 (installed manager OK)
-WILDKSU_VER_EXPECT="33760"   # 30000 + rev-count(VERBASE); uapi 6
+WILDKSU_REF="6f53fa665f1cc6f1fef4306c9c1d502cc7931f4b"   # pershoot dev-susfs 2026-12-13 ("susfs: Implement coexistence with LKM variant"): upstream dev 8d5f83e6 + 15 pershoot commits; was 4e1a50a6 (v2)
+WILDKSU_VERBASE="8d5f83e6ec4edc1315d84340afe5c34d801cf0f6"   # upstream KernelSU-Next dev 2026-12-13 ("build android17-6.18 LKM per KMI generation"); ⚠ KSU uapi 7 since 8dfaea1c (UID policy snapshots): manager = KernelSU-Next CI build of 8d5f83e6 (ci_3764, v3.4.2-409-g8d5f83e6); a uapi-6 manager (33760, v3.4.2) leaves every module off
+WILDKSU_VER_EXPECT="33764"   # 30000 + rev-count(VERBASE); uapi 7
 # 🔑 UAPI 6 (unchanged since v3): no KernelSU-Next release carries it (newest is still v3.4.2,
 #    uapi 5). v5: pair with the KernelSU-Next CI manager of a6c81fa4: Actions run 41396285368
 #    ("Build Manager CI", success, artifacts `manager` / `manager-spoofed`, expire 2027-01-31).
@@ -64,7 +64,7 @@ WILDKSU_VER_EXPECT="33760"   # 30000 + rev-count(VERBASE); uapi 6
 # SusFS kernel side bumped to f0939fc (2026-11-01): pershoot's 86cf3441 ("kernel: selinux_hide:
 #    Even out attr/current timing") calls susfs_add_sus_type / susfs_add_sus_avd_allowed_by_type
 #    introduced in simonpunk's 15890c6 + a8af3db + f0939fc.
-SUSFS_REF="2d87b9ff8d2b5375c5d834f1432565f0858d5c8c"   # simonpunk gki-android16-6.12 ae15e0fb (v2.4.0, 2026-12-07) + pershoot's 3 picks re-picked (22f5590, 98c3f04, 2d87b9f) on local branch rs4-lts-susfs-20261208; 50_ rebased onto 6.12.121 in patches/susfs-50-6.12-lts.patch (context only: +/- lines == upstream)
+SUSFS_REF="b53a0681801ca757a09cc0ceeb4e533cdbfa2724"   # simonpunk gki-android16-6.12 d76cbfa9 (v2.4.0, 2026-12-13 sync + symbol list; includes the 12-08 symbol_hide fix + sucompat cred-leak fix) + pershoot's 3 picks re-picked (f80872d, ab0cad1, b53a068) on local branch rs4-lts-susfs-20261215; patches/susfs-50-6.12-lts.patch = upstream 50_ 3-way-merged into the 6.12.121 re-port
 
 # ── Source modifications — VENDORED in patches/ ───────────────────────────────
 # The ported patches themselves are the pin: each is generated against
