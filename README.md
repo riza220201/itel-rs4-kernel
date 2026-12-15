@@ -34,19 +34,19 @@ LLVM `f42c87ba`).
 | variant | what | `uname -r` |
 |---|---|---|
 | **vanilla** | BORE 7.0.1r2 + Reflex 0.4.0 + mainline `ntsync` + ADIOS 4.0.0-rc1 + Kcompressd 0.5 + le9uo 1.15 + `s666ln_balance` + BBRv3 / `fq` / CAKE, no root | `6.12.121-Ujang-X-Hinojoburi` |
-| **ksunext** | `vanilla` + KernelSU-Next **33760** (`4e1a50a6`, upstream `v3.4.2-405-gb810f4c6`, `uapi 6`) + SusFS **v2.4.0** (`ae15e0fb` + 3 picks) | `6.12.121-ZUjang-X-HinojoburiZ` |
+| **ksunext** | `vanilla` + KernelSU-Next **33764** (`6f53fa66`, upstream `v3.4.2-409-g8d5f83e6`, `uapi 7`) + SusFS **v2.4.0** (`d76cbfa9` + 3 picks) | `6.12.121-ZUjang-X-HinojoburiZ` |
 
-### Root manager (`ksunext`, `uapi 6`)
+### Root manager (`ksunext`, `uapi 7`)
 
-`ksunext` reports version **`33760`** with **UAPI 6**. Stable KernelSU-Next `v3.4.2` releases
-still use UAPI 5, so pair `ksunext` with a **KernelSU-Next UAPI 6 CI manager** build
-(`v3.4.2-405-gb810f4c6`, `versionCode 33760`; an already-installed UAPI 6 CI manager such as
-`33751` also continues working).
+`ksunext` reports version **`33764`** with **UAPI 7**. Stable KernelSU-Next `v3.4.2` releases
+still use UAPI 5, so pair `ksunext` with the **KernelSU-Next UAPI 7 CI manager** build
+(`v3.4.2-409-g8d5f83e6`, `versionCode 33764`). Install it together with the kernel: with an older
+UAPI 6 manager (`33760`), `ksud` stops on the UAPI mismatch and every module stays disabled.
 
 `ksunext` embeds `vanilla`'s public X.509 module-signing certificates (`certs/`, the 6.12.119 and
 6.12.121 builds) into `CONFIG_SYSTEM_TRUSTED_KEYS`, so the ROM's vanilla-signed `zram.ko` and
-`zsmalloc.ko` pass `MODULE_SIG_PROTECT` natively when flashing `ksunext` over PixelOS 17 Build 11
-or Build 12.
+`zsmalloc.ko` pass `MODULE_SIG_PROTECT` natively when flashing `ksunext` over PixelOS 17 Build 11,
+Builds 12–14 or Build 15.
 
 ### Features included in both variants
 
@@ -93,7 +93,7 @@ The three layers' negative-control self-tests run without building a kernel:
 
 ```bash
 ./build.sh vanilla                # + patches/series + config/vanilla_defconfig + brand
-./build.sh ksunext                # vanilla + KernelSU-Next 33760 + SusFS v2.4.0
+./build.sh ksunext                # vanilla + KernelSU-Next 33764 + SusFS v2.4.0
 ./build.sh vanilla --gate-only    # re-gate without rebuilding
 ./package.sh vanilla              # AnyKernel3 zip + AVB-footered boot.img
 ./package.sh ksunext
