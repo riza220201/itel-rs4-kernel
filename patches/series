@@ -20,6 +20,7 @@
 10-bore-7.0.6-gki-kabi.patch    CONFIG_SCHED_BORE            sched_init_bore
 20-ntsync-mainline.patch        CONFIG_NTSYNC                ntsync_misc
 30-reflex-0.4.0.patch           CONFIG_CPU_FREQ_GOV_REFLEX   reflex_gov
+35-reflex-default-governor.patch CONFIG_CPU_FREQ_DEFAULT_GOV_REFLEX -
 40-s666ln-balance.patch         CONFIG_S666LN_BALANCE        s666ln_balance_init
 50-adios-4.0.0-rc1.patch        CONFIG_MQ_IOSCHED_ADIOS      adios_sched
 60-kcompressd-0.5-gki.patch     CONFIG_KCOMPRESSD            kcompressd_nodes

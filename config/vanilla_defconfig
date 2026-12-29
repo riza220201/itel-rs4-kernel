@@ -61,9 +61,10 @@ CONFIG_SCHED_BORE=y
 #   semaphore-only stub behind `depends on BROKEN`). Leaf misc device, /dev/ntsync.
 CONFIG_NTSYNC=y
 # Reflex cpufreq governor 0.4.0 — built in (its Kconfig default is =m, which kleaf
-#   would refuse as an unlisted module). Present but NOT selected: this ROM does not
-#   write it anywhere; pick it per policy at runtime via scaling_governor.
+#   would refuse as an unlisted module) and the built-in default governor (patch 35);
+#   the others stay selectable per policy via scaling_governor.
 CONFIG_CPU_FREQ_GOV_REFLEX=y
+CONFIG_CPU_FREQ_DEFAULT_GOV_REFLEX=y
 # s666ln_balance — the itel RS4's boot boost, touch floor and screen-off cap as
 #   freq_qos requests. Tunables: /sys/module/s666ln_balance/parameters/
 CONFIG_S666LN_BALANCE=y

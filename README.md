@@ -44,7 +44,7 @@ still use UAPI 5, so pair `ksunext` with the **KernelSU-Next UAPI 7 CI manager**
 UAPI 6 manager (`33760`), `ksud` stops on the UAPI mismatch and every module stays disabled.
 
 `ksunext` embeds `vanilla`'s public X.509 module-signing certificates (`certs/`, the 6.12.119 and
-6.12.121 builds and the 6.12.123 one) into `CONFIG_SYSTEM_TRUSTED_KEYS`, so the ROM's vanilla-signed `zram.ko` and
+6.12.121 builds and the two 6.12.123 ones) into `CONFIG_SYSTEM_TRUSTED_KEYS`, so the ROM's vanilla-signed `zram.ko` and
 `zsmalloc.ko` pass `MODULE_SIG_PROTECT` natively when flashing `ksunext` over PixelOS 17 Build 11,
 Builds 12–14, Build 15 and later, or Synkaeon for the RS4.
 
@@ -56,7 +56,8 @@ Builds 12–14, Build 15 and later, or Synkaeon for the RS4.
   `/sys/module/s666ln_balance/parameters/`.
 - **Scheduler** — **BORE 7.0.6**, KMI-packed into `task_struct` `ANDROID_KABI_RESERVE`
   slots 4–8 (`sysctl kernel.sched_bore=0` disables it live). Built-in **sched_ext**.
-- **CPUFreq** — **Reflex 0.4.0** (`latency_weight=300`, selectable per policy at runtime).
+- **CPUFreq** — **Reflex 0.4.0** (`latency_weight=300`), the built-in default governor; the others stay selectable per
+  policy at runtime.
 - **Compat** — complete mainline **`ntsync`** (`/dev/ntsync`) for Wine / Winlator.
 - **Memory & Storage** — MGLRU, **Kcompressd 0.5** (`vm.kcompressd`), **le9uo 1.15** (compiled in
   dormant, `vm.workingset_protection=0`), **ADIOS 4.0.0-rc1** + BFQ + Kyber + `mq-deadline`
