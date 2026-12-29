@@ -17,7 +17,7 @@
 05-gki-protect-no-module-exports.patch -                    -
 # 06 has no switch or symbol: gate layer 1 verifies it (net_ns_type_operations 0xe22fd8a9 <- cfg80211.ko).
 06-gendwarfksyms-net-sysfs-clang24.patch -                 -
-10-bore-7.0.1-gki-kabi.patch    CONFIG_SCHED_BORE            sched_init_bore
+10-bore-7.0.6-gki-kabi.patch    CONFIG_SCHED_BORE            sched_init_bore
 20-ntsync-mainline.patch        CONFIG_NTSYNC                ntsync_misc
 30-reflex-0.4.0.patch           CONFIG_CPU_FREQ_GOV_REFLEX   reflex_gov
 40-s666ln-balance.patch         CONFIG_S666LN_BALANCE        s666ln_balance_init

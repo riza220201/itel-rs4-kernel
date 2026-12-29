@@ -1,20 +1,20 @@
 # Ujang-X-Hinojoburi — itel RS4 (S666LN / MT6789) on android16-6.12-lts
 
-Custom GKI **6.12.121 LTS** kernels for the **itel RS4** (`S666LN`, MediaTek `MT6789` / Helio G99),
+Custom GKI **6.12.123 LTS** kernels for the **itel RS4** (`S666LN`, MediaTek `MT6789` / Helio G99),
 built on Google's `android16-6.12-lts` (`KMI_GENERATION=7`, `module_layout 0x81dc4d9e`) with a
 three-layer KMI/symbol/signature gate against all 285 source-built RS4 gen-7 vendor modules.
 
 Maintainer: **Riza** (`riza220201`) · device: `itel-S666LN` · base: Google ACK `android16-6.12-lts`
-(`b03f040d415b`, Linux `6.12.121`, `KMI_GENERATION=7`) · compiler: Neutron Clang 24 (`06092026`,
+(`c3107f4a076a`, Linux `6.12.123`, `KMI_GENERATION=7`) · compiler: Neutron Clang 24 (`06092026`,
 LLVM `f42c87ba`).
 
 > **Branches:**
-> - **`6.12-lts`** (this branch, default) — `6.12.121` LTS (`KMI_GENERATION=7`, releases `6.12-v1`+) for Android 17 / PixelOS 17 ROMs shipping the source-built RS4 gen-7 module set (6.12.119 or 6.12.121).
+> - **`6.12-lts`** (this branch, default) — `6.12.123` LTS (`KMI_GENERATION=7`, releases `6.12-v1`+) for Android 17 / PixelOS 17 ROMs shipping the source-built RS4 gen-7 module set (6.12.119, 6.12.121 or 6.12.123).
 > - **`6.12`** — earlier `6.12.38` (`KMI_GENERATION=5`) bring-up branch.
 > - **`5.10`** — the **Riza Kernel** line (`v1`–`v11`, `5.10.272-Riza-<variant>`) for stock RS4 firmware and 5.10 custom ROMs (Android 12–16).
 
-> ⚠ **Compatibility warning:** `6.12.121` (`KMI_GENERATION=7`) pairs **only** with ROMs carrying
-> the RS4's gen-7 vendor modules (`6.12.119` or `6.12.121`, `vendor_boot` + `vendor_dlkm`, such as
+> ⚠ **Compatibility warning:** `6.12.123` (`KMI_GENERATION=7`) pairs **only** with ROMs carrying
+> the RS4's gen-7 vendor modules (`6.12.119`, `6.12.121` or `6.12.123`, `vendor_boot` + `vendor_dlkm`, such as
 > PixelOS 17 Build 11+ for the RS4). **Do not flash on stock 5.10 firmware, 5.10 custom ROMs, or 6.12.38
 > gen-5 ROMs** — vendor modules from another KMI generation will be refused at first-stage init.
 > The release `boot.img` carries PixelOS 17's Android 17 ramdisk; use the **AnyKernel3 `.zip`** to
@@ -33,20 +33,20 @@ LLVM `f42c87ba`).
 
 | variant | what | `uname -r` |
 |---|---|---|
-| **vanilla** | BORE 7.0.1r2 + Reflex 0.4.0 + mainline `ntsync` + ADIOS 4.0.0-rc1 + Kcompressd 0.5 + le9uo 1.15 + `s666ln_balance` + BBRv3 / `fq` / CAKE, no root | `6.12.121-Ujang-X-Hinojoburi` |
-| **ksunext** | `vanilla` + KernelSU-Next **33764** (`6f53fa66`, upstream `v3.4.2-409-g8d5f83e6`, `uapi 7`) + SusFS **v2.4.0** (`d76cbfa9` + 3 picks) | `6.12.121-ZUjang-X-HinojoburiZ` |
+| **vanilla** | BORE 7.0.6 + Reflex 0.4.0 + mainline `ntsync` + ADIOS 4.0.0-rc1 + Kcompressd 0.5 + le9uo 1.15 + `s666ln_balance` + BBRv3 / `fq` / CAKE, no root | `6.12.123-Ujang-X-Hinojoburi` |
+| **ksunext** | `vanilla` + KernelSU-Next **33777** (`63da0cb8`, upstream `dev` `5f62366c`, `uapi 7`) + SusFS **v2.4.0** (`14492f40` + 3 picks) | `6.12.123-ZUjang-X-HinojoburiZ` |
 
 ### Root manager (`ksunext`, `uapi 7`)
 
-`ksunext` reports version **`33764`** with **UAPI 7**. Stable KernelSU-Next `v3.4.2` releases
+`ksunext` reports version **`33777`** with **UAPI 7**. Stable KernelSU-Next `v3.4.2` releases
 still use UAPI 5, so pair `ksunext` with the **KernelSU-Next UAPI 7 CI manager** build
-(`v3.4.2-409-g8d5f83e6`, `versionCode 33764`). Install it together with the kernel: with an older
+(`versionCode 33777`, `dev` `5f62366c`; `33764` speaks the same UAPI 7). Install it together with the kernel: with an older
 UAPI 6 manager (`33760`), `ksud` stops on the UAPI mismatch and every module stays disabled.
 
 `ksunext` embeds `vanilla`'s public X.509 module-signing certificates (`certs/`, the 6.12.119 and
-6.12.121 builds) into `CONFIG_SYSTEM_TRUSTED_KEYS`, so the ROM's vanilla-signed `zram.ko` and
+6.12.121 builds and the 6.12.123 one) into `CONFIG_SYSTEM_TRUSTED_KEYS`, so the ROM's vanilla-signed `zram.ko` and
 `zsmalloc.ko` pass `MODULE_SIG_PROTECT` natively when flashing `ksunext` over PixelOS 17 Build 11,
-Builds 12–14 or Build 15.
+Builds 12–14, Build 15 and later, or Synkaeon for the RS4.
 
 ### Features included in both variants
 
@@ -54,7 +54,7 @@ Builds 12–14 or Build 15.
   modest little-cluster touch floor, and screen-off cap (little 1.2 GHz, big 1.0 GHz, armed only
   after `lcd-backlight` has been seen lit and lifted immediately on touch/key). Tunables:
   `/sys/module/s666ln_balance/parameters/`.
-- **Scheduler** — **BORE 7.0.1r2**, KMI-packed into `task_struct` `ANDROID_KABI_RESERVE`
+- **Scheduler** — **BORE 7.0.6**, KMI-packed into `task_struct` `ANDROID_KABI_RESERVE`
   slots 4–8 (`sysctl kernel.sched_bore=0` disables it live). Built-in **sched_ext**.
 - **CPUFreq** — **Reflex 0.4.0** (`latency_weight=300`, selectable per policy at runtime).
 - **Compat** — complete mainline **`ntsync`** (`/dev/ntsync`) for Wine / Winlator.
@@ -93,7 +93,7 @@ The three layers' negative-control self-tests run without building a kernel:
 
 ```bash
 ./build.sh vanilla                # + patches/series + config/vanilla_defconfig + brand
-./build.sh ksunext                # vanilla + KernelSU-Next 33764 + SusFS v2.4.0
+./build.sh ksunext                # vanilla + KernelSU-Next 33777 + SusFS v2.4.0
 ./build.sh vanilla --gate-only    # re-gate without rebuilding
 ./package.sh vanilla              # AnyKernel3 zip + AVB-footered boot.img
 ./package.sh ksunext

@@ -139,6 +139,7 @@ case "$VARIANT" in
 esac
 
 # Same shape as the itel RS4's installer string.
+NVENDOR="$(sed -n 's/.*\[total \([0-9]*\)\].*/\1/p' "$OUT/kmi-check.log" | head -1)"; [[ -n "$NVENDOR" ]] || NVENDOR="?"
 KSTRING="${DEVICE_LABEL} ${BRAND_FULL} (${VARIANT}) • ${KREL} • ${DATE}"
 
 mkdir -p "$OUT"
@@ -204,8 +205,8 @@ ui_print "     compiler: ${COMPILER}";
 ui_print " ";
 ui_print "   ────────────────────────────────────────────";
 ui_print "   [+] vendor modules load native (module_layout";
-ui_print "       ${MODULE_LAYOUT} — 285 vendor CLEAN)";
-ui_print "   [+] sched   : BORE 7.0.1 · Reflex 0.4.0 gov";
+ui_print "       ${MODULE_LAYOUT} — ${NVENDOR} vendor CLEAN)";
+ui_print "   [+] sched   : BORE 7.0.6 · Reflex 0.4.0 gov";
 ui_print "   [+] network : BBRv3 default · fq/cake · TCP suite";
 ui_print "   [+] storage : ADIOS 4.0.0-rc1 · BFQ";
 ui_print "   [+] memory  : Kcompressd 0.5 · le9uo 1.15 · MGLRU";
